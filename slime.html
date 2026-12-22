@@ -1,0 +1,2976 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>محاكي صناعة السلايم التفاعلي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-a: #fdf6f9;
+      --bg-b: #eef5ff;
+      --surface: rgba(255, 255, 255, 0.86);
+      --surface-strong: #ffffff;
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #1e293b;
+      --muted: #64748b;
+      --accent: #ec4899;
+      --accent-2: #8b5cf6;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --shadow: 0 18px 45px rgba(30, 41, 59, 0.08);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Cairo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(244, 114, 182, 0.16), transparent 34%),
+        radial-gradient(circle at 88% 18%, rgba(96, 165, 250, 0.18), transparent 36%),
+        radial-gradient(circle at 75% 88%, rgba(167, 139, 250, 0.16), transparent 36%),
+        linear-gradient(155deg, var(--bg-a), var(--bg-b));
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 100dvh;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 16px;
+      box-shadow: 0 8px 24px rgba(30, 41, 59, 0.05);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f472b6, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 8px 18px rgba(236, 72, 153, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: #f8fafc;
+      border-color: rgba(139, 92, 246, 0.35);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+    }
+
+    .step-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.25;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .step-pill .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #475569;
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      margin-bottom: 3px;
+      transition: all 0.25s ease;
+    }
+
+    .step-pill.active {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.12), rgba(139, 92, 246, 0.12));
+      border-color: rgba(236, 72, 153, 0.35);
+      color: var(--text);
+    }
+
+    .step-pill.active .step-num {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.35);
+    }
+
+    .step-pill.done {
+      color: #047857;
+    }
+
+    .step-pill.done .step-num {
+      background: var(--success);
+      color: #fff;
+    }
+
+    /* Main Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.85fr);
+      gap: 16px;
+      flex: 1;
+      align-items: start;
+    }
+
+    /* Bowl Stage */
+    .stage-card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.85));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .stage-instruction {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stage-instruction-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: rgba(236, 72, 153, 0.12);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .stage-instruction h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .stage-instruction p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stage-chip {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.12);
+      color: #6d28d9;
+      white-space: nowrap;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 320px;
+      max-height: 490px;
+      border-radius: 18px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 42%, #ffffff 0%, #f1f5f9 62%, #e2e8f0 100%);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+
+    .canvas-wrap:active {
+      cursor: grabbing;
+    }
+
+    canvas#simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.25s ease;
+    }
+
+    .toast {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.warn {
+      background: #b45309;
+    }
+
+    .toast.good {
+      background: #047857;
+    }
+
+    /* Progress bar for mixing */
+    .mix-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 4px 0;
+    }
+
+    .mix-bar-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 96px;
+    }
+
+    .mix-bar {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .mix-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.12s linear;
+    }
+
+    .mix-bar-pct {
+      font-size: 0.78rem;
+      font-weight: 800;
+      min-width: 38px;
+      text-align: left;
+      color: var(--text);
+    }
+
+    /* Right Control Panel */
+    .panel-card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .color-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .color-dot:hover {
+      transform: scale(1.1);
+    }
+
+    .color-dot.selected {
+      box-shadow: 0 0 0 3px var(--text), 0 4px 12px rgba(15, 23, 42, 0.22);
+      transform: scale(1.08);
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      appearance: none;
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-family: inherit;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+      position: relative;
+    }
+
+    .tool-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(236, 72, 153, 0.45);
+      box-shadow: 0 8px 18px rgba(30, 41, 59, 0.06);
+    }
+
+    .tool-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .tool-btn.pulse {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.08), rgba(139, 92, 246, 0.08));
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.15);
+    }
+
+    .tool-btn.completed {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(236, 253, 245, 0.72);
+    }
+
+    /* Tactile Draggable Ingredient Boxes / Jars */
+    .drag-shelf-note {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .tool-btn {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      border-width: 1.5px;
+      border-style: solid;
+      box-shadow: 0 4px 10px rgba(30, 41, 59, 0.05);
+    }
+
+    .tool-btn.dragging-src {
+      opacity: 0.35;
+      transform: scale(0.95);
+      cursor: grabbing;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 9999;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid var(--accent);
+      box-shadow: 0 18px 36px rgba(236, 72, 153, 0.28);
+      transform: translate(-50%, -50%) scale(1.08);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .drag-ghost .ghost-emoji {
+      font-size: 32px;
+      line-height: 1;
+    }
+
+    .canvas-wrap.drop-ready {
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.45), 0 12px 30px rgba(236, 72, 153, 0.16);
+      border-color: var(--accent);
+    }
+
+    .canvas-wrap.drop-hover {
+      box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.55), 0 14px 36px rgba(16, 185, 129, 0.22);
+      border-color: var(--success);
+      transform: scale(1.01);
+    }
+
+    .shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .shelf-item {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 6px 7px;
+      gap: 4px;
+      background: #ffffff;
+      border-radius: 18px;
+      text-align: center;
+    }
+
+    .shelf-img {
+      width: 74px;
+      height: 74px;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      border-radius: 12px;
+      transition: transform 0.16s ease;
+    }
+
+    .shelf-item:hover:not(:disabled) .shelf-img {
+      transform: scale(1.07);
+    }
+
+    .drag-ghost img.ghost-img {
+      width: 74px;
+      height: 74px;
+      object-fit: contain;
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    @media (max-width: 860px) {
+      .shelf-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 6px;
+      }
+      .shelf-item {
+        padding: 4px 2px 4px !important;
+        border-radius: 14px;
+      }
+      .shelf-img {
+        width: 52px;
+        height: 52px;
+      }
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .tool-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .tool-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tool-info strong {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .tool-info span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .tool-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    .tool-btn.pulse .tool-badge {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .tool-btn.completed .tool-badge {
+      background: var(--success);
+      color: #fff;
+    }
+
+    /* Meters */
+    .meters {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: rgba(248, 250, 252, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .meter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .meter-top .val {
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .meter-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .meter-dissolve { background: linear-gradient(90deg, #38bdf8, #0ea5e9); }
+    .meter-fluff { background: linear-gradient(90deg, #c084fc, #a855f7); }
+    .meter-stretch { background: linear-gradient(90deg, #f472b6, #ec4899); }
+
+    /* Final Play Controls */
+    .play-actions {
+      display: none;
+      gap: 8px;
+    }
+
+    .play-actions.show {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .primary-btn {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.28);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .primary-btn:hover { filter: brightness(1.04); }
+    .primary-btn:active { transform: scale(0.97); }
+
+    .secondary-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text);
+      background: #fff;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .secondary-btn:hover { background: #f8fafc; }
+    .secondary-btn:active { transform: scale(0.97); }
+
+    @media (max-width: 860px) {
+      html, body {
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
+      }
+      .app {
+        height: 100dvh;
+        max-height: 100dvh;
+        padding: 6px 8px 8px;
+        gap: 6px;
+        overflow: hidden;
+      }
+      .header {
+        padding: 6px 10px;
+        border-radius: 14px;
+        flex-wrap: nowrap;
+      }
+      .brand-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        font-size: 15px;
+      }
+      .brand h1 {
+        font-size: 0.9rem;
+      }
+      .brand p {
+        display: none;
+      }
+      .icon-btn {
+        padding: 5px 9px;
+        font-size: 0.74rem;
+        border-radius: 10px;
+      }
+      .stepper {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 3px;
+        padding: 4px;
+        border-radius: 12px;
+      }
+      .step-pill {
+        font-size: 0.58rem;
+        padding: 3px 1px;
+        border-radius: 8px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .step-pill .step-num {
+        width: 18px;
+        height: 18px;
+        font-size: 0.62rem;
+        margin-bottom: 1px;
+      }
+      .workspace {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+      /* Put compact controls/tools bar ABOVE the bowl on mobile */
+      .panel-card {
+        order: -1;
+        padding: 7px 8px;
+        gap: 6px;
+        border-radius: 14px;
+        flex-shrink: 0;
+      }
+      .panel-title {
+        display: none;
+      }
+      .color-row {
+        gap: 6px;
+        margin-top: 0 !important;
+        justify-content: space-between;
+      }
+      .color-dot {
+        width: 24px;
+        height: 24px;
+        border-width: 2px;
+      }
+      .tools-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .tools-grid::-webkit-scrollbar {
+        display: none;
+      }
+      .tool-btn {
+        width: 100%;
+        min-width: 0;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 5px 3px;
+        gap: 3px;
+        border-radius: 11px;
+      }
+      .tool-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+        font-size: 15px;
+      }
+      .tool-info strong {
+        font-size: 0.64rem;
+        line-height: 1.15;
+        white-space: nowrap;
+      }
+      .tool-info span {
+        display: none;
+      }
+      .tool-badge {
+        font-size: 0.58rem;
+        padding: 1px 6px;
+      }
+      .meters {
+        display: none;
+      }
+      .play-actions.show {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .play-actions .primary-btn,
+      .play-actions .secondary-btn {
+        padding: 6px 4px;
+        font-size: 0.65rem;
+        border-radius: 10px;
+        white-space: nowrap;
+      }
+      .stage-card {
+        flex: 1;
+        min-height: 0;
+        padding: 8px;
+        gap: 6px;
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      .stage-banner {
+        padding: 6px 9px;
+        border-radius: 11px;
+        gap: 6px;
+      }
+      .stage-instruction-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+        border-radius: 9px;
+      }
+      .stage-instruction h2 {
+        font-size: 0.78rem;
+      }
+      .stage-instruction p {
+        display: none;
+      }
+      .stage-chip {
+        font-size: 0.66rem;
+        padding: 3px 8px;
+      }
+      .canvas-wrap {
+        flex: 1;
+        min-height: 0;
+        max-height: none;
+        aspect-ratio: auto;
+        border-radius: 14px;
+      }
+      .canvas-hint {
+        font-size: 0.68rem;
+        padding: 4px 10px;
+        bottom: 8px;
+      }
+      .mix-bar-wrap {
+        padding: 0 2px;
+        gap: 6px;
+      }
+      .mix-bar-label {
+        font-size: 0.68rem;
+        min-width: auto;
+      }
+      .mix-bar {
+        height: 7px;
+      }
+      .mix-bar-pct {
+        font-size: 0.68rem;
+        min-width: 30px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .icon-btn #soundText {
+        display: none;
+      }
+      .decor-row-btns button {
+        padding: 5px 4px !important;
+        font-size: 0.68rem !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">🫧</div>
+        <div>
+          <h1>محاكي صناعة السلايم</h1>
+          <p>صلصال فوم • ماء • رغوة صابون • نقطة صابون سائل</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="soundToggle" class="icon-btn" type="button" aria-label="كتم أو تشغيل الصوت">
+          <span id="soundIcon">🔊</span>
+          <span id="soundText">الصوت</span>
+        </button>
+        <button id="resetBtn" class="icon-btn" type="button">
+          <span>↺</span>
+          <span>من جديد</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="stepper" id="stepper" aria-label="خطوات التحضير"></nav>
+
+    <main class="workspace">
+      <section class="stage-card">
+        <div class="stage-banner">
+          <div class="stage-instruction">
+            <div class="stage-instruction-icon" id="stepIcon">🧁</div>
+            <div>
+              <h2 id="stepTitle">1. ضع صلصال الفوم في الوعاء</h2>
+              <p id="stepDesc">اختر لونك المفضل ثم اضغط زر «إضافة صلصال الفوم».</p>
+            </div>
+          </div>
+          <div class="stage-chip" id="stageStatus">الخطوة 1 من 7</div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="simCanvas"></canvas>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+          <div class="canvas-hint" id="canvasHint">اضغط على «إضافة صلصال الفوم» لبدء التجربة</div>
+        </div>
+
+        <div class="mix-bar-wrap">
+          <span class="mix-bar-label" id="progressLabel">تقدّم الخطوة الحالية</span>
+          <div class="mix-bar"><div class="mix-bar-fill" id="progressFill"></div></div>
+          <span class="mix-bar-pct" id="progressPct">0%</span>
+        </div>
+      </section>
+
+      <aside class="panel-card">
+        <div>
+          <h3 class="panel-title">
+            <span>لون صلصال الفوم</span>
+          </h3>
+          <div class="color-row" id="colorRow" style="margin-top: 8px;"></div>
+        </div>
+
+        <div>
+          <h3 class="panel-title" style="margin-bottom: 8px;">
+            <span>الزينة والإضافات</span>
+            <button id="btnClearDecor" type="button" style="border:none;background:transparent;color:#94a3b8;font-family:inherit;font-size:0.72rem;font-weight:700;cursor:pointer;padding:2px 4px;">مسح الكل</button>
+          </h3>
+          <div class="decor-row-btns" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+            <button id="btnAddBeads" class="icon-btn" type="button" style="justify-content:center;padding:8px 6px;font-size:0.76rem;border-radius:12px;">
+              <span>⚪</span>
+              <span>كور فلين</span>
+            </button>
+            <button id="btnAddGlitter" class="icon-btn" type="button" style="justify-content:center;padding:8px 6px;font-size:0.76rem;border-radius:12px;">
+              <span>✨</span>
+              <span>جليتر</span>
+            </button>
+            <button id="btnAddSequins" class="icon-btn" type="button" style="justify-content:center;padding:8px 6px;font-size:0.76rem;border-radius:12px;">
+              <span>⭐</span>
+              <span>ترتر</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="panel-title" style="margin-bottom: 8px;">
+            <span>اسحب المكون للوعاء</span>
+          </h3>
+          <div class="tools-grid shelf-grid">
+            <button id="btnClay" class="tool-btn shelf-item pulse" type="button" aria-label="صلصال فوم" title="صلصال فوم">
+              <img class="shelf-img" src="data:image/jpeg;base64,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" alt="علبة صلصال فوم" draggable="false" />
+              <span class="tool-badge" id="badgeClay">اسحب</span>
+            </button>
+
+            <button id="btnWater" class="tool-btn shelf-item" type="button" disabled aria-label="قارورة ماء" title="قارورة ماء">
+              <img class="shelf-img" src="data:image/jpeg;base64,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" alt="قارورة ماء" draggable="false" />
+              <span class="tool-badge" id="badgeWater">0/3</span>
+            </button>
+
+            <button id="btnFoam" class="tool-btn shelf-item" type="button" disabled aria-label="رغوة صابون" title="رغوة صابون">
+              <img class="shelf-img" src="data:image/jpeg;base64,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" alt="عبوة رغوة صابون" draggable="false" />
+              <span class="tool-badge" id="badgeFoam">0/3</span>
+            </button>
+
+            <button id="btnSoapDrop" class="tool-btn shelf-item" type="button" disabled aria-label="علبة صابون سائل" title="علبة صابون سائل">
+              <img class="shelf-img" src="data:image/jpeg;base64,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" alt="علبة صابون سائل" draggable="false" />
+              <span class="tool-badge" id="badgeSoapDrop">0/1</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="meters">
+          <div class="meter-row">
+            <div class="meter-top">
+              <span>نسبة الذوبان (شبه التذويب)</span>
+              <span class="val" id="valDissolve">0%</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill meter-dissolve" id="barDissolve"></div></div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-top">
+              <span>الهشاشة والانتفاخ</span>
+              <span class="val" id="valFluff">0%</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill meter-fluff" id="barFluff"></div></div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-top">
+              <span>التماسك والمطاطية</span>
+              <span class="val" id="valStretch">0%</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill meter-stretch" id="barStretch"></div></div>
+          </div>
+        </div>
+
+        <div class="play-actions" id="playActions">
+          <button id="btnPoke" class="primary-btn" type="button">اضغط عليه 👆</button>
+          <button id="btnCrunch" class="primary-btn" type="button" style="background: linear-gradient(135deg, #10b981, #06b6d4); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);">خشخشة ASMR 🎧</button>
+          <button id="btnAutoStretch" class="secondary-btn" type="button">تمغيط تلقائي 🤲</button>
+          <button id="btnReplay" class="secondary-btn" type="button">اصنع لون آخر 🎨</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const COLORS = [
+        { id: 'pink', name: 'وردي باستيل', hex: '#f472b6', light: '#fbcfe8', deep: '#db2777' },
+        { id: 'sky', name: 'أزرق سماوي', hex: '#38bdf8', light: '#bae6fd', deep: '#0284c7' },
+        { id: 'mint', name: 'نعناعي', hex: '#34d399', light: '#a7f3d0', deep: '#059669' },
+        { id: 'lavender', name: 'لافندر', hex: '#a78bfa', light: '#ddd6fe', deep: '#7c3aed' },
+        { id: 'peach', name: 'مشمشي', hex: '#fb923c', light: '#fed7aa', deep: '#ea580c' }
+      ];
+
+      const STEPS = [
+        {
+          id: 'clay',
+          short: 'الفوم',
+          icon: '🧁',
+          title: '1. ضع صلصال الفوم في الوعاء',
+          desc: 'اسحب صندوق «صلصال فوم» وأفلته داخل الوعاء.',
+          hint: 'اسحب صندوق «صلصال فوم» وضعه داخل الوعاء'
+        },
+        {
+          id: 'water',
+          short: 'شوي ماء',
+          icon: '💧',
+          title: '2. أضف القليل من الماء',
+          desc: 'صبّ 3 رَشّات خفيفة من الماء لتليين الفوم وشبه تذويبه.',
+          hint: 'اسحب الماء للوعاء 3 مرات لتذويب الفوم'
+        },
+        {
+          id: 'mix1',
+          short: 'خلط 1',
+          icon: '🥄',
+          title: '3. اخلط الفوم مع الماء',
+          desc: 'حرّك بإصبعك داخل الوعاء بشكل دائري لتذويب الفوم.',
+          hint: 'حرّك بإصبعك أو الماوس داخل الوعاء للخلط'
+        },
+        {
+          id: 'foam',
+          short: 'رغوة',
+          icon: '🫧',
+          title: '4. أضف رغوة الصابون',
+          desc: 'أضف 3 ضغطات من رغوة الصابون فوق الخليط المذاب.',
+          hint: 'اسحب رغوة الصابون وأفلتها في الوعاء (3 مرات)'
+        },
+        {
+          id: 'mix2',
+          short: 'خلط زود',
+          icon: '🌀',
+          title: '5. اخلطه زود مع الرغوة',
+          desc: 'استمر في التحريك حتى تتداخل الرغوة ويصبح القوام منفوشاً.',
+          hint: 'حرّك داخل الوعاء حتى تكتمل نسبة الخلط'
+        },
+        {
+          id: 'soap_drop',
+          short: 'نقطة صابون',
+          icon: '🧴',
+          title: '6. أضف نقطة صابون سائل (مو رغوة)',
+          desc: 'نقطة واحدة فقط من الصابون السائل تساعد على تماسك السلايم.',
+          hint: 'اسحب نقطة الصابون السائل للوعاء'
+        },
+        {
+          id: 'mix3',
+          short: 'التفعيل',
+          icon: '✨',
+          title: '7. الخلط الأخير وتفعيل السلايم',
+          desc: 'امزج النقطة جيداً مع الخليط حتى يتحول إلى سلايم مطاطي جاهز!',
+          hint: 'حرّك الخليط قليلاً لتجهيز السلايم النهائي'
+        }
+      ];
+
+      // Web Audio synthesizer (starts on first user gesture)
+      class SoundFX {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this.lastStir = 0;
+          this.lastStretch = 0;
+          this.lastCrackle = 0;
+          this.noiseBuffer = null;
+        }
+        ensure() {
+          if (this.muted) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            this.ctx = new AC();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          if (!this.noiseBuffer && this.ctx) {
+            const len = Math.floor(this.ctx.sampleRate * 1.2);
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+            this.noiseBuffer = buf;
+          }
+          return this.ctx;
+        }
+        playPlop() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(195, t);
+          osc.frequency.exponentialRampToValueAtTime(88, t + 0.14);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.24, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.19);
+          this.playCrackle(0.5);
+        }
+        playWater() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          [420, 560, 740, 880].forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, t + i * 0.042);
+            osc.frequency.exponentialRampToValueAtTime(f * 1.38, t + i * 0.042 + 0.09);
+            gain.gain.setValueAtTime(0.001, t + i * 0.042);
+            gain.gain.linearRampToValueAtTime(0.09, t + i * 0.042 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.042 + 0.12);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(t + i * 0.042);
+            osc.stop(t + i * 0.042 + 0.13);
+          });
+        }
+        playFoam() {
+          const ctx = this.ensure();
+          if (!ctx || !this.noiseBuffer) return;
+          const t = ctx.currentTime;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1400, t);
+          filter.frequency.exponentialRampToValueAtTime(3200, t + 0.22);
+          filter.Q.value = 1.2;
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.18, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+          src.connect(filter).connect(gain).connect(ctx.destination);
+          src.start(t);
+          src.stop(t + 0.25);
+          this.playCrackle(0.65);
+        }
+        playDrop() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(480, t);
+          osc.frequency.exponentialRampToValueAtTime(1240, t + 0.11);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.2, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.18);
+        }
+        playBubblePop() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const base = 360 + Math.random() * 620;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(base, t);
+          osc.frequency.exponentialRampToValueAtTime(base * 2.1, t + 0.038);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.13 + Math.random() * 0.07, t + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.055);
+        }
+        // Authentic ASMR slime crackle / foam crunch (صوت خشخشة السلايم)
+        playCrackle(intensity = 1) {
+          const ctx = this.ensure();
+          if (!ctx || !this.noiseBuffer) return;
+          const now = performance.now();
+          if (intensity < 0.9 && now - this.lastCrackle < 65) return;
+          this.lastCrackle = now;
+          const t = ctx.currentTime;
+          const count = Math.max(2, Math.round((4 + Math.random() * 5) * intensity));
+          for (let i = 0; i < count; i++) {
+            const offset = Math.random() * 0.14 * intensity;
+            const dur = 0.012 + Math.random() * 0.022;
+            const src = ctx.createBufferSource();
+            src.buffer = this.noiseBuffer;
+            const hp = ctx.createBiquadFilter();
+            hp.type = 'bandpass';
+            hp.frequency.setValueAtTime(1800 + Math.random() * 4400, t + offset);
+            hp.Q.value = 1.6 + Math.random() * 2.4;
+            const gain = ctx.createGain();
+            const vol = (0.09 + Math.random() * 0.12) * Math.min(1.4, intensity);
+            gain.gain.setValueAtTime(0.001, t + offset);
+            gain.gain.linearRampToValueAtTime(vol, t + offset + 0.002);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + offset + dur);
+            src.connect(hp).connect(gain).connect(ctx.destination);
+            src.start(t + offset, Math.random() * 0.7, dur + 0.006);
+          }
+          // Subtle crisp bubble pop layered on top
+          if (Math.random() < 0.7) {
+            setTimeout(() => this.playBubblePop(), 25 + Math.random() * 80);
+          }
+        }
+        playBigCrunch() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          this.playSquish();
+          this.playCrackle(1.85);
+          setTimeout(() => this.playCrackle(1.5), 95);
+          setTimeout(() => this.playBubblePop(), 60);
+          setTimeout(() => this.playBubblePop(), 145);
+          setTimeout(() => this.playBubblePop(), 210);
+        }
+        playStretch(speed = 1) {
+          const now = performance.now();
+          if (now - this.lastStretch < 78) return;
+          this.lastStretch = now;
+          const ctx = this.ensure();
+          if (!ctx || !this.noiseBuffer) return;
+          const t = ctx.currentTime;
+          const clamped = Math.max(0.4, Math.min(1.8, speed));
+          // Soft elastic sticky drag noise
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(700 + clamped * 520, t);
+          bp.frequency.exponentialRampToValueAtTime(1400 + clamped * 600, t + 0.075);
+          bp.Q.value = 2.6;
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.065 * clamped, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+          src.connect(bp).connect(gain).connect(ctx.destination);
+          src.start(t, Math.random() * 0.6, 0.095);
+          // Occasional tiny foam crackle while stretching
+          if (Math.random() < 0.55) {
+            this.playCrackle(0.45 * clamped);
+          }
+        }
+        playStir() {
+          const now = performance.now();
+          if (now - this.lastStir < 115) return;
+          this.lastStir = now;
+          const ctx = this.ensure();
+          if (!ctx || !this.noiseBuffer) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(145 + Math.random() * 55, t);
+          osc.frequency.exponentialRampToValueAtTime(220 + Math.random() * 45, t + 0.085);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.055, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.12);
+          // Foamy swoosh + subtle ASMR texture
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(1100 + Math.random() * 500, t);
+          bp.Q.value = 1.9;
+          const ng = ctx.createGain();
+          ng.gain.setValueAtTime(0.001, t);
+          ng.gain.linearRampToValueAtTime(0.032, t + 0.02);
+          ng.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+          src.connect(bp).connect(ng).connect(ctx.destination);
+          src.start(t, Math.random() * 0.6, 0.095);
+          if (Math.random() < 0.35) this.playCrackle(0.32);
+        }
+        playSquish() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(270 + Math.random() * 90, t);
+          osc.frequency.exponentialRampToValueAtTime(102, t + 0.15);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.18, t + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.19);
+          this.playCrackle(0.65);
+        }
+        playSuccess() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(n, t + i * 0.08);
+            gain.gain.setValueAtTime(0.001, t + i * 0.08);
+            gain.gain.linearRampToValueAtTime(0.14, t + i * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.34);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(t + i * 0.08);
+            osc.stop(t + i * 0.08 + 0.36);
+          });
+        }
+      }
+
+      const sfx = new SoundFX();
+
+      // DOM References
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const stepperEl = document.getElementById('stepper');
+      const colorRowEl = document.getElementById('colorRow');
+      const stepIconEl = document.getElementById('stepIcon');
+      const stepTitleEl = document.getElementById('stepTitle');
+      const stepDescEl = document.getElementById('stepDesc');
+      const stageStatusEl = document.getElementById('stageStatus');
+      const canvasHintEl = document.getElementById('canvasHint');
+      const toastEl = document.getElementById('toast');
+      const progressLabelEl = document.getElementById('progressLabel');
+      const progressFillEl = document.getElementById('progressFill');
+      const progressPctEl = document.getElementById('progressPct');
+      const playActionsEl = document.getElementById('playActions');
+
+      const btnClay = document.getElementById('btnClay');
+      const btnWater = document.getElementById('btnWater');
+      const btnFoam = document.getElementById('btnFoam');
+      const btnSoapDrop = document.getElementById('btnSoapDrop');
+
+      const badgeClay = document.getElementById('badgeClay');
+      const badgeWater = document.getElementById('badgeWater');
+      const badgeFoam = document.getElementById('badgeFoam');
+      const badgeSoapDrop = document.getElementById('badgeSoapDrop');
+
+      const valDissolve = document.getElementById('valDissolve');
+      const valFluff = document.getElementById('valFluff');
+      const valStretch = document.getElementById('valStretch');
+      const barDissolve = document.getElementById('barDissolve');
+      const barFluff = document.getElementById('barFluff');
+      const barStretch = document.getElementById('barStretch');
+
+      const soundToggle = document.getElementById('soundToggle');
+      const soundIcon = document.getElementById('soundIcon');
+      const resetBtn = document.getElementById('resetBtn');
+      const btnPoke = document.getElementById('btnPoke');
+      const btnCrunch = document.getElementById('btnCrunch');
+      const btnAutoStretch = document.getElementById('btnAutoStretch');
+      const btnAddBeads = document.getElementById('btnAddBeads');
+      const btnAddGlitter = document.getElementById('btnAddGlitter');
+      const btnAddSequins = document.getElementById('btnAddSequins');
+      const btnClearDecor = document.getElementById('btnClearDecor');
+      const btnReplay = document.getElementById('btnReplay');
+
+      // Simulation State
+      let state = createInitialState();
+      let toastTimer = null;
+      let width = 640;
+      let height = 480;
+      let dpr = 1;
+      let rafId = null;
+      let autoMixTimer = null;
+
+      function createInitialState() {
+        return {
+          color: COLORS[0],
+          stepIndex: 0, // 0..6, 7 = finished playable slime
+          clayAdded: false,
+          waterCount: 0,
+          mix1Progress: 0, // 0..100
+          foamCount: 0,
+          mix2Progress: 0, // 0..100
+          soapDropAdded: false,
+          mix3Progress: 0, // 0..100
+          finished: false,
+          swirlAngle: 0,
+          swirlSpeed: 0,
+          pointerDown: false,
+          pointerX: 0,
+          pointerY: 0,
+          lastPointerX: 0,
+          lastPointerY: 0,
+          spoonX: 0,
+          spoonY: 0,
+          spoonActive: false,
+          // Organic slime mesh vertices (offsets around ring)
+          slimeNodes: Array.from({ length: 24 }, (_, i) => ({
+            angle: (i / 24) * Math.PI * 2,
+            disp: 0,
+            vel: 0
+          })),
+          stretchX: 0,
+          stretchY: 0,
+          stretchVelX: 0,
+          stretchVelY: 0,
+          pullActive: false,
+          pullAnchorX: 0,
+          pullAnchorY: 0,
+          autoStretchActive: false,
+          autoStretchPhase: 0,
+          foldAngle: 0,
+          foldMomentum: 0,
+          fluffAir: 0,
+          pokeRipples: [],
+          fallingDrops: [],
+          clayLumps: [],
+          foamPuffs: [],
+          bubbles: [],
+          foamBeads: [],
+          glitterSpecs: [],
+          sequins: [],
+          dimples: [],
+          puffBubbles: [],
+          sparkles: [],
+          confetti: [],
+          time: 0
+        };
+      }
+
+      function showToast(msg, type = '') {
+        toastEl.textContent = msg;
+        toastEl.className = 'toast show' + (type ? ' ' + type : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2300);
+      }
+
+      function hexToRgb(color) {
+        if (typeof color === 'string' && color.trim().startsWith('rgb')) {
+          const m = color.match(/\d+/g);
+          if (m && m.length >= 3) {
+            return { r: Number(m[0]), g: Number(m[1]), b: Number(m[2]) };
+          }
+        }
+        const clean = String(color || '#ffffff').replace('#', '');
+        const n = parseInt(clean, 16);
+        if (Number.isNaN(n)) return { r: 255, g: 255, b: 255 };
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+
+      function mixColor(hexA, hexB, t) {
+        const a = hexToRgb(hexA);
+        const b = hexToRgb(hexB);
+        const r = Math.round(a.r + (b.r - a.r) * t);
+        const g = Math.round(a.g + (b.g - a.g) * t);
+        const bl = Math.round(a.b + (b.b - a.b) * t);
+        return `rgb(${r}, ${g}, ${bl})`;
+      }
+
+      function getBowlGeometry() {
+        const cx = width * 0.5;
+        const cy = height * 0.54;
+        const rx = Math.min(width * 0.34, 195);
+        const ry = Math.min(height * 0.32, 145);
+        return { cx, cy, rx, ry };
+      }
+
+      function buildStaticUI() {
+        // Color dots
+        colorRowEl.innerHTML = '';
+        COLORS.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'color-dot' + (state.color.id === c.id ? ' selected' : '');
+          btn.style.background = c.hex;
+          btn.title = c.name;
+          btn.setAttribute('aria-label', c.name);
+          btn.addEventListener('click', () => {
+            state.color = c;
+            document.querySelectorAll('.color-dot').forEach((d) => d.classList.remove('selected'));
+            btn.classList.add('selected');
+            sfx.playPlop();
+          });
+          colorRowEl.appendChild(btn);
+        });
+
+        // Stepper pills
+        stepperEl.innerHTML = '';
+        STEPS.forEach((s, i) => {
+          const el = document.createElement('div');
+          el.className = 'step-pill';
+          el.dataset.idx = i;
+          el.innerHTML = `<span class="step-num">${i + 1}</span><span>${s.short}</span>`;
+          stepperEl.appendChild(el);
+        });
+      }
+
+      function getMetrics() {
+        const dissolve = Math.min(100, Math.round(
+          (state.waterCount / 3) * 35 + (state.mix1Progress / 100) * 65
+        ));
+        const fluff = Math.min(100, Math.round(
+          (state.foamCount / 3) * 45 + (state.mix2Progress / 100) * 55
+        ));
+        const stretch = Math.min(100, Math.round(
+          (state.clayAdded ? 12 : 0) +
+          (state.mix1Progress / 100) * 18 +
+          (state.mix2Progress / 100) * 20 +
+          (state.soapDropAdded ? 22 : 0) +
+          (state.mix3Progress / 100) * 28
+        ));
+        return { dissolve, fluff, stretch };
+      }
+
+      function syncUI() {
+        const idx = state.stepIndex;
+
+        // Stepper highlight
+        stepperEl.querySelectorAll('.step-pill').forEach((el, i) => {
+          el.classList.remove('active', 'done');
+          if (state.finished || i < idx) el.classList.add('done');
+          else if (i === idx) el.classList.add('active');
+        });
+
+        // Header banner
+        if (state.finished) {
+          stepIconEl.textContent = '🎉';
+          stepTitleEl.textContent = 'صار السلايم جاهز للّعب!';
+          stepDescEl.textContent = 'اسحب السلايم لتمطّطه، أو اضغط عليه لتجربة صوته ومرونته.';
+          stageStatusEl.textContent = 'مكتمل 100%';
+          canvasHintEl.textContent = 'اسحب السلايم ومطّه أو اضغط عليه 🫧';
+          progressLabelEl.textContent = 'جاهزية السلايم';
+          progressFillEl.style.width = '100%';
+          progressPctEl.textContent = '100%';
+          playActionsEl.classList.add('show');
+        } else {
+          const step = STEPS[idx];
+          stepIconEl.textContent = step.icon;
+          stepTitleEl.textContent = step.title;
+          stepDescEl.textContent = step.desc;
+          stageStatusEl.textContent = `الخطوة ${idx + 1} من ${STEPS.length}`;
+          canvasHintEl.textContent = step.hint;
+          playActionsEl.classList.remove('show');
+
+          let pct = 0;
+          if (idx === 0) pct = state.clayAdded ? 100 : 0;
+          else if (idx === 1) pct = Math.round((state.waterCount / 3) * 100);
+          else if (idx === 2) pct = Math.round(state.mix1Progress);
+          else if (idx === 3) pct = Math.round((state.foamCount / 3) * 100);
+          else if (idx === 4) pct = Math.round(state.mix2Progress);
+          else if (idx === 5) pct = state.soapDropAdded ? 100 : 0;
+          else if (idx === 6) pct = Math.round(state.mix3Progress);
+
+          progressLabelEl.textContent = 'تقدّم الخطوة الحالية';
+          progressFillEl.style.width = pct + '%';
+          progressPctEl.textContent = pct + '%';
+        }
+
+        // Buttons state
+        const setBtn = (btn, badge, { enabled, active, done, label }) => {
+          btn.disabled = !enabled;
+          btn.classList.toggle('pulse', active);
+          btn.classList.toggle('completed', done);
+          badge.textContent = label;
+        };
+
+        setBtn(btnClay, badgeClay, {
+          enabled: idx === 0 && !state.clayAdded,
+          active: idx === 0 && !state.clayAdded,
+          done: state.clayAdded,
+          label: state.clayAdded ? 'تم ✓' : 'اسحب'
+        });
+
+        setBtn(btnWater, badgeWater, {
+          enabled: idx === 1 && state.waterCount < 3,
+          active: idx === 1,
+          done: state.waterCount >= 3,
+          label: state.waterCount >= 3 ? 'تم ✓' : `${state.waterCount}/3`
+        });
+
+        setBtn(btnFoam, badgeFoam, {
+          enabled: idx === 3 && state.foamCount < 3,
+          active: idx === 3,
+          done: state.foamCount >= 3,
+          label: state.foamCount >= 3 ? 'تم ✓' : `${state.foamCount}/3`
+        });
+
+        setBtn(btnSoapDrop, badgeSoapDrop, {
+          enabled: idx === 5 && !state.soapDropAdded,
+          active: idx === 5,
+          done: state.soapDropAdded,
+          label: state.soapDropAdded ? 'تم ✓' : '0/1'
+        });
+
+        // Metrics
+        const m = getMetrics();
+        valDissolve.textContent = m.dissolve + '%';
+        valFluff.textContent = m.fluff + '%';
+        valStretch.textContent = m.stretch + '%';
+        barDissolve.style.width = m.dissolve + '%';
+        barFluff.style.width = m.fluff + '%';
+        barStretch.style.width = m.stretch + '%';
+      }
+
+      function spawnClay() {
+        const { cx, cy, rx, ry } = getBowlGeometry();
+        state.clayLumps = [];
+        for (let i = 0; i < 9; i++) {
+          const a = (i / 9) * Math.PI * 2 + Math.random() * 0.3;
+          const dist = (i === 0 ? 0 : 0.25 + Math.random() * 0.3) * rx;
+          state.clayLumps.push({
+            tx: cx + Math.cos(a) * dist,
+            ty: cy + Math.sin(a) * (dist * (ry / rx) * 0.8),
+            x: cx + (Math.random() - 0.5) * 60,
+            y: cy - ry * 1.4 - Math.random() * 60,
+            r: 26 + Math.random() * 16,
+            vy: 0,
+            settled: false
+          });
+        }
+      }
+
+      function spawnWaterDropBurst() {
+        const { cx, cy, rx } = getBowlGeometry();
+        for (let i = 0; i < 14; i++) {
+          state.fallingDrops.push({
+            type: 'water',
+            x: cx + (Math.random() - 0.5) * rx * 0.85,
+            y: cy - 150 - Math.random() * 70,
+            vy: 3.5 + Math.random() * 2.5,
+            r: 4 + Math.random() * 4.5,
+            color: 'rgba(56, 189, 248, 0.85)'
+          });
+        }
+      }
+
+      function spawnFoamBurst() {
+        const { cx, cy, rx, ry } = getBowlGeometry();
+        for (let i = 0; i < 16; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const d = Math.random() * rx * 0.62;
+          state.foamPuffs.push({
+            x: cx + Math.cos(a) * d,
+            y: cy - 90 - Math.random() * 45,
+            tx: cx + Math.cos(a) * d,
+            ty: cy + Math.sin(a) * d * (ry / rx) * 0.65 - 6,
+            r: 12 + Math.random() * 16,
+            alpha: 0.94,
+            settled: false,
+            rot: Math.random() * Math.PI
+          });
+        }
+      }
+
+      function spawnSoapDrop() {
+        const { cx, cy } = getBowlGeometry();
+        state.fallingDrops.push({
+          type: 'soap',
+          x: cx,
+          y: cy - 165,
+          vy: 2.2,
+          r: 14,
+          color: '#34d399',
+          single: true
+        });
+      }
+
+      function spawnSparkles(count = 14) {
+        const { cx, cy, rx, ry } = getBowlGeometry();
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const d = Math.random() * rx * 0.85;
+          state.sparkles.push({
+            x: cx + Math.cos(a) * d,
+            y: cy + Math.sin(a) * d * (ry / rx) * 0.8,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: -0.8 - Math.random() * 1.4,
+            life: 1,
+            size: 4 + Math.random() * 6
+          });
+        }
+      }
+
+      function spawnConfetti() {
+        const palette = ['#f472b6', '#a78bfa', '#38bdf8', '#34d399', '#fbbf24', '#fb923c'];
+        for (let i = 0; i < 65; i++) {
+          state.confetti.push({
+            x: width * 0.5 + (Math.random() - 0.5) * 120,
+            y: height * 0.45,
+            vx: (Math.random() - 0.5) * 9,
+            vy: -6 - Math.random() * 6,
+            size: 5 + Math.random() * 6,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.25,
+            color: palette[i % palette.length],
+            life: 1
+          });
+        }
+      }
+
+      function addStirAmount(amount) {
+        if (state.stepIndex === 2) {
+          state.mix1Progress = Math.min(100, state.mix1Progress + amount);
+          state.swirlSpeed = Math.min(0.18, state.swirlSpeed + 0.02);
+          sfx.playStir();
+          if (Math.random() < 0.25) {
+            const { cx, cy, rx, ry } = getBowlGeometry();
+            state.bubbles.push({
+              angle: Math.random() * Math.PI * 2,
+              dist: 0.15 + Math.random() * 0.55,
+              r: 3 + Math.random() * 5,
+              alpha: 0.65,
+              rxRatio: rx,
+              ryRatio: ry
+            });
+            if (state.bubbles.length > 48) state.bubbles.shift();
+          }
+          if (state.mix1Progress >= 100) {
+            state.stepIndex = 3;
+            stopAutoMix();
+            sfx.playSuccess();
+            spawnSparkles(10);
+            showToast('تمام! صار الفوم شبه مذاب، الحين أضف رغوة الصابون', 'good');
+          }
+          syncUI();
+        } else if (state.stepIndex === 4) {
+          state.mix2Progress = Math.min(100, state.mix2Progress + amount * 0.85);
+          state.swirlSpeed = Math.min(0.22, state.swirlSpeed + 0.025);
+          sfx.playStir();
+          if (Math.random() < 0.35) {
+            state.bubbles.push({
+              angle: Math.random() * Math.PI * 2,
+              dist: 0.12 + Math.random() * 0.62,
+              r: 4 + Math.random() * 6
+            });
+            if (state.bubbles.length > 60) state.bubbles.shift();
+          }
+          if (state.mix2Progress >= 100) {
+            state.stepIndex = 5;
+            stopAutoMix();
+            sfx.playSuccess();
+            spawnSparkles(12);
+            showToast('يا سلام! القوام صار منفوش. الحين نقطة صابون سائل فقط!', 'good');
+          }
+          syncUI();
+        } else if (state.stepIndex === 6) {
+          state.mix3Progress = Math.min(100, state.mix3Progress + amount * 1.15);
+          state.swirlSpeed = Math.min(0.24, state.swirlSpeed + 0.03);
+          sfx.playStir();
+          if (state.mix3Progress >= 100) {
+            state.stepIndex = 7;
+            state.finished = true;
+            stopAutoMix();
+            sfx.playSuccess();
+            spawnConfetti();
+            spawnSparkles(22);
+            showToast('مبروك! السلايم جاهز، اسحبه ومطّه الآن 🎉', 'good');
+          }
+          syncUI();
+        }
+      }
+
+      function startAutoMix() {
+        stopAutoMix();
+        autoMixTimer = setInterval(() => {
+          if (![2, 4, 6].includes(state.stepIndex)) {
+            stopAutoMix();
+            return;
+          }
+          const { cx, cy } = getBowlGeometry();
+          const a = state.time * 5.5;
+          state.spoonActive = true;
+          state.spoonX = cx + Math.cos(a) * 62;
+          state.spoonY = cy + Math.sin(a) * 38;
+          addStirAmount(4.5);
+        }, 55);
+      }
+
+      function stopAutoMix() {
+        if (autoMixTimer) {
+          clearInterval(autoMixTimer);
+          autoMixTimer = null;
+        }
+      }
+
+      function spawnPuffBubble(x, y, maxR = 28) {
+        state.puffBubbles.push({
+          x,
+          y,
+          r: 6,
+          maxR,
+          phase: 'grow',
+          alpha: 0.88
+        });
+        if (state.puffBubbles.length > 6) state.puffBubbles.shift();
+      }
+
+      function pokeSlime(px, py) {
+        const { cx, cy, rx, ry } = getBowlGeometry();
+        state.pokeRipples.push({ x: px, y: py, r: 6, maxR: 72, alpha: 0.65 });
+        if (state.finished) {
+          // Leave a soft 3D finger dimple relative to slime center
+          state.dimples.push({
+            ox: px - cx,
+            oy: py - cy,
+            r: 16 + Math.random() * 7,
+            depth: 1,
+            created: state.time
+          });
+          if (state.dimples.length > 14) state.dimples.shift();
+          // Occasional tiny air bubble inflates when poking hard
+          if (Math.random() < 0.35) {
+            spawnPuffBubble(px + (Math.random() - 0.5) * 32, py + (Math.random() - 0.5) * 20, 20 + Math.random() * 14);
+          }
+        }
+        const dx = px - cx;
+        const dy = py - cy;
+        const hitAngle = Math.atan2(dy / (ry / rx), dx);
+        state.slimeNodes.forEach((node) => {
+          let diff = Math.abs(node.angle - hitAngle);
+          if (diff > Math.PI) diff = Math.PI * 2 - diff;
+          if (diff < 0.9) {
+            node.vel -= (1 - diff / 0.9) * 9.5;
+          }
+        });
+        sfx.playSquish();
+      }
+
+      // Button Handlers
+
+      btnPoke.addEventListener('click', () => {
+        if (!state.finished) return;
+        const { cx, cy } = getBowlGeometry();
+        pokeSlime(cx + (Math.random() - 0.5) * 80, cy + (Math.random() - 0.5) * 45);
+      });
+
+      btnCrunch.addEventListener('click', () => {
+        if (!state.finished) return;
+        const { cx, cy } = getBowlGeometry();
+        sfx.playBigCrunch();
+        state.slimeNodes.forEach((n) => {
+          n.vel += (Math.random() - 0.5) * 18;
+        });
+        state.foldMomentum = Math.min(0.18, state.foldMomentum + 0.08);
+        state.fluffAir = Math.min(1, state.fluffAir + 0.08);
+        // Add squeeze dimples & inflating popping air bubbles like real butter slime
+        for (let i = 0; i < 3; i++) {
+          state.dimples.push({
+            ox: (Math.random() - 0.5) * 95,
+            oy: (Math.random() - 0.5) * 55,
+            r: 17 + Math.random() * 8,
+            depth: 1,
+            created: state.time
+          });
+        }
+        if (state.dimples.length > 14) state.dimples.splice(0, state.dimples.length - 14);
+        spawnPuffBubble(cx + (Math.random() - 0.5) * 65, cy - 12 + (Math.random() - 0.5) * 28, 28 + Math.random() * 14);
+        spawnPuffBubble(cx + (Math.random() - 0.5) * 85, cy + 6 + (Math.random() - 0.5) * 28, 22 + Math.random() * 12);
+        state.pokeRipples.push({ x: cx, y: cy, r: 10, maxR: 120, alpha: 0.8 });
+        showToast('خشخشة ASMR! 🎧');
+      });
+
+      btnAutoStretch.addEventListener('click', () => {
+        if (!state.finished) return;
+        state.autoStretchActive = !state.autoStretchActive;
+        btnAutoStretch.textContent = state.autoStretchActive ? 'إيقاف التمغيط ⏸' : 'تمغيط تلقائي 🤲';
+        if (state.autoStretchActive) {
+          showToast('تمغيط تلقائي شغّال — جرب تسحبه بنفسك بعد!');
+        }
+      });
+
+      function addFoamBeads() {
+        const beadPalette = ['#ffffff', '#fff7ed', '#fce7f3', '#e0f2fe', '#ede9fe'];
+        for (let i = 0; i < 18; i++) {
+          if (state.foamBeads.length >= 90) state.foamBeads.shift();
+          const a = Math.random() * Math.PI * 2;
+          const dist = Math.sqrt(Math.random()) * 0.78;
+          state.foamBeads.push({
+            angle: a,
+            dist,
+            r: 4 + Math.random() * 4.5,
+            color: beadPalette[Math.floor(Math.random() * beadPalette.length)]
+          });
+        }
+        sfx.playCrackle(1.25);
+        spawnSparkles(6);
+        showToast('أضفت كور فلينية ناعمة! ⚪');
+      }
+
+      function addGlitter() {
+        const gPalette = ['#ffffff', '#fef08a', '#f9a8d4', '#bae6fd', '#ddd6fe'];
+        for (let i = 0; i < 38; i++) {
+          if (state.glitterSpecs.length >= 180) state.glitterSpecs.shift();
+          state.glitterSpecs.push({
+            angle: Math.random() * Math.PI * 2,
+            dist: Math.sqrt(Math.random()) * 0.84,
+            size: 1.4 + Math.random() * 2.4,
+            phase: Math.random() * Math.PI * 2,
+            color: gPalette[Math.floor(Math.random() * gPalette.length)]
+          });
+        }
+        sfx.playBubblePop();
+        spawnSparkles(12);
+        showToast('أضفت جليتر لامع! ✨');
+      }
+
+      function addSequins() {
+        const sPalette = ['#fde047', '#f472b6', '#60a5fa', '#c084fc', '#5eead4', '#ffffff'];
+        for (let i = 0; i < 14; i++) {
+          if (state.sequins.length >= 65) state.sequins.shift();
+          state.sequins.push({
+            angle: Math.random() * Math.PI * 2,
+            dist: Math.sqrt(Math.random()) * 0.78,
+            size: 4.5 + Math.random() * 3.8,
+            rot: Math.random() * Math.PI * 2,
+            shape: Math.random() < 0.5 ? 'star' : 'circle',
+            color: sPalette[Math.floor(Math.random() * sPalette.length)]
+          });
+        }
+        sfx.playDrop();
+        spawnSparkles(8);
+        showToast('أضفت ترتر ونجوم! ⭐');
+      }
+
+      btnAddBeads.addEventListener('click', addFoamBeads);
+      btnAddGlitter.addEventListener('click', addGlitter);
+      btnAddSequins.addEventListener('click', addSequins);
+      btnClearDecor.addEventListener('click', () => {
+        state.foamBeads = [];
+        state.glitterSpecs = [];
+        state.sequins = [];
+        sfx.playPlop();
+        showToast('تم مسح الزينة');
+      });
+
+      function resetAll() {
+        stopAutoMix();
+        const prevColor = state.color;
+        state = createInitialState();
+        state.color = prevColor;
+        btnAutoStretch.textContent = 'تمغيط تلقائي 🤲';
+        syncUI();
+        showToast('جاهز لصناعة سلايم جديد!');
+      }
+
+      btnReplay.addEventListener('click', resetAll);
+      resetBtn.addEventListener('click', resetAll);
+
+      soundToggle.addEventListener('click', () => {
+        sfx.muted = !sfx.muted;
+        soundIcon.textContent = sfx.muted ? '🔇' : '🔊';
+      });
+
+      // Pointer interactions on canvas
+      function getCanvasPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const pos = getCanvasPos(e);
+        state.pointerDown = true;
+        state.pointerX = pos.x;
+        state.pointerY = pos.y;
+        state.lastPointerX = pos.x;
+        state.lastPointerY = pos.y;
+
+        if ([2, 4, 6].includes(state.stepIndex)) {
+          stopAutoMix();
+          state.spoonActive = true;
+          state.spoonX = pos.x;
+          state.spoonY = pos.y;
+        } else if (state.finished) {
+          state.autoStretchActive = false;
+          btnAutoStretch.textContent = 'تمغيط تلقائي 🤲';
+          state.pullActive = true;
+          state.pullAnchorX = pos.x;
+          state.pullAnchorY = pos.y;
+          pokeSlime(pos.x, pos.y);
+        }
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state.pointerDown) return;
+        const pos = getCanvasPos(e);
+        const dx = pos.x - state.lastPointerX;
+        const dy = pos.y - state.lastPointerY;
+        const dist = Math.hypot(dx, dy);
+
+        state.pointerX = pos.x;
+        state.pointerY = pos.y;
+        state.lastPointerX = pos.x;
+        state.lastPointerY = pos.y;
+
+        if ([2, 4, 6].includes(state.stepIndex)) {
+          state.spoonActive = true;
+          state.spoonX = pos.x;
+          state.spoonY = pos.y;
+          if (dist > 2) {
+            addStirAmount(Math.min(4.2, dist * 0.14));
+          }
+        } else if (state.finished && state.pullActive) {
+          const { cx, cy } = getBowlGeometry();
+          const maxX = width * 0.44;
+          const maxY = height * 0.42;
+          state.stretchX = Math.max(-maxX, Math.min(maxX, (pos.x - cx) * 1.12));
+          state.stretchY = Math.max(-maxY, Math.min(maxY, (pos.y - cy) * 1.08));
+          if (dist > 2) {
+            state.foldMomentum = Math.min(0.14, state.foldMomentum + dist * 0.0022);
+            state.fluffAir = Math.min(1, state.fluffAir + dist * 0.0008);
+            sfx.playStretch(Math.min(1.6, dist * 0.08));
+          }
+        }
+      });
+
+      function endPointer() {
+        if (state.pullActive && state.finished && Math.hypot(state.stretchX, state.stretchY) > 40) {
+          state.foldMomentum = Math.min(0.18, state.foldMomentum + 0.085);
+          state.fluffAir = Math.min(1, state.fluffAir + 0.06);
+          const { cx: _bcx, cy: _bcy } = getBowlGeometry();
+          spawnPuffBubble(_bcx + state.stretchX * 0.28, _bcy + state.stretchY * 0.22, 26 + Math.random() * 16);
+          sfx.playCrackle(1.15);
+          sfx.playBubblePop();
+        }
+        state.pointerDown = false;
+        state.pullActive = false;
+        if (!autoMixTimer) state.spoonActive = false;
+      }
+
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      // Tactile Drag-and-Drop Ingredient Boxes (works with mouse & iPhone touch!)
+      function makeDraggableIngredient(el, { emoji, label, isAllowed, onDrop }) {
+        let dragging = false;
+        let moved = false;
+        let startX = 0;
+        let startY = 0;
+        let ghost = null;
+
+        function isOverBowl(clientX, clientY) {
+          const rect = canvasWrap.getBoundingClientRect();
+          return (
+            clientX >= rect.left - 18 &&
+            clientX <= rect.right + 18 &&
+            clientY >= rect.top - 18 &&
+            clientY <= rect.bottom + 18
+          );
+        }
+
+        el.addEventListener('pointerdown', (e) => {
+          if (!isAllowed()) return;
+          e.preventDefault();
+          dragging = true;
+          moved = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          el.classList.add('dragging-src');
+          canvasWrap.classList.add('drop-ready');
+
+          const imgEl = el.querySelector('img');
+          ghost = document.createElement('div');
+          ghost.className = 'drag-ghost';
+          if (imgEl) {
+            ghost.style.padding = '6px';
+            ghost.style.borderRadius = '22px';
+            ghost.innerHTML = `<img class="ghost-img" src="${imgEl.src}" alt="" />`;
+          } else {
+            ghost.innerHTML = `<span class="ghost-emoji">${emoji}</span><span>${label}</span>`;
+          }
+          ghost.style.left = `${e.clientX}px`;
+          ghost.style.top = `${e.clientY}px`;
+          document.body.appendChild(ghost);
+
+          if (el.setPointerCapture) {
+            try { el.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (!dragging || !ghost) return;
+          const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+          if (dist > 6) moved = true;
+          ghost.style.left = `${e.clientX}px`;
+          ghost.style.top = `${e.clientY}px`;
+          canvasWrap.classList.toggle('drop-hover', isOverBowl(e.clientX, e.clientY));
+        });
+
+        function finishDrag(e) {
+          if (!dragging) return;
+          const over = isOverBowl(e.clientX, e.clientY);
+          dragging = false;
+          el.classList.remove('dragging-src');
+          canvasWrap.classList.remove('drop-ready', 'drop-hover');
+          if (ghost) {
+            ghost.remove();
+            ghost = null;
+          }
+          // Trigger when dropped in bowl (or quick tap on the box for accessibility)
+          if (over || !moved) {
+            onDrop();
+          } else {
+            showToast('أفلت المكون داخل الوعاء!');
+          }
+        }
+
+        el.addEventListener('pointerup', finishDrag);
+        el.addEventListener('pointercancel', finishDrag);
+
+        // Prevent duplicate click trigger if already handled by pointer events
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        });
+      }
+
+      // Wire up all 4 tactile ingredient boxes to drag & drop directly into the bowl
+      makeDraggableIngredient(btnClay, {
+        emoji: '🧁',
+        label: 'صلصال فوم',
+        isAllowed: () => state.stepIndex === 0 && !state.clayAdded,
+        onDrop: () => {
+          state.clayAdded = true;
+          spawnClay();
+          sfx.playPlop();
+          showToast('تم وضع صلصال الفوم في الوعاء!', 'good');
+          setTimeout(() => { state.stepIndex = 1; syncUI(); }, 600);
+          syncUI();
+        }
+      });
+
+      makeDraggableIngredient(btnWater, {
+        emoji: '💧',
+        label: 'شوي ماء',
+        isAllowed: () => state.stepIndex === 1 && state.waterCount < 3,
+        onDrop: () => {
+          state.waterCount += 1;
+          spawnWaterDropBurst();
+          sfx.playWater();
+          if (state.waterCount === 3) {
+            showToast('ممتاز! الحين حرّك بإصبعك داخل الوعاء للخلط', 'good');
+            setTimeout(() => { state.stepIndex = 2; syncUI(); }, 500);
+          } else {
+            showToast(`أضفت رشة ماء (${state.waterCount}/3)`);
+          }
+          syncUI();
+        }
+      });
+
+      makeDraggableIngredient(btnFoam, {
+        emoji: '🫧',
+        label: 'رغوة صابون',
+        isAllowed: () => state.stepIndex === 3 && state.foamCount < 3,
+        onDrop: () => {
+          state.foamCount += 1;
+          spawnFoamBurst();
+          sfx.playFoam();
+          if (state.foamCount === 3) {
+            showToast('الآن صار فوقه رغوة! حرّك بإصبعك للخلط زود', 'good');
+            setTimeout(() => { state.stepIndex = 4; syncUI(); }, 500);
+          } else {
+            showToast(`ضغطة رغوة (${state.foamCount}/3)`);
+          }
+          syncUI();
+        }
+      });
+
+      makeDraggableIngredient(btnSoapDrop, {
+        emoji: '🧴',
+        label: 'نقطة صابون سائل',
+        isAllowed: () => state.stepIndex === 5 && !state.soapDropAdded,
+        onDrop: () => {
+          state.soapDropAdded = true;
+          spawnSoapDrop();
+          sfx.playDrop();
+          showToast('نقطة صابون سائل فقط (مو رغوة)! حرّك للخلط الأخير', 'good');
+          setTimeout(() => { state.stepIndex = 6; syncUI(); }, 700);
+          syncUI();
+        }
+      });
+
+      // Resize handling
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = Math.max(280, rect.width);
+        height = Math.max(260, rect.height);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // Drawing Helpers
+      function drawTable() {
+        // Subtle craft mat shadow under bowl
+        const { cx, cy, rx, ry } = getBowlGeometry();
+        const matGrad = ctx.createRadialGradient(cx, cy + ry * 0.68, 12, cx, cy + ry * 0.68, rx * 1.35);
+        matGrad.addColorStop(0, 'rgba(15, 23, 42, 0.14)');
+        matGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = matGrad;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + ry * 0.74, rx * 1.25, ry * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Decorative pastel dots on table
+        ctx.fillStyle = 'rgba(236, 72, 153, 0.08)';
+        ctx.beginPath(); ctx.arc(width * 0.12, height * 0.18, 28, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.09)';
+        ctx.beginPath(); ctx.arc(width * 0.88, height * 0.22, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(167, 139, 250, 0.08)';
+        ctx.beginPath(); ctx.arc(width * 0.14, height * 0.84, 22, 0, Math.PI * 2); ctx.fill();
+      }
+
+      function drawBowlBack() {
+        const { cx, cy, rx, ry } = getBowlGeometry();
+        const bowlGrad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+        bowlGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+        bowlGrad.addColorStop(1, 'rgba(226, 232, 240, 0.88)');
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fillStyle = bowlGrad;
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx.stroke();
+
+        // Inner glass rim shadow
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx - 8, ry - 8, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(241, 245, 249, 0.72)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawBowlFrontGlass() {
+        const { cx, cy, rx, ry } = getBowlGeometry();
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.stroke();
+
+        // Glossy top-left arc
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx - 14, ry - 14, 0, Math.PI * 1.12, Math.PI * 1.48);
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawBowlContents() {
+        const { cx, cy, rx, ry } = getBowlGeometry();
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx - 10, ry - 10, 0, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Water pool under/around clay
+        if (state.waterCount > 0 && state.mix2Progress < 100 && !state.finished) {
+          const waterFade = Math.max(0, 1 - state.mix1Progress / 130);
+          const wrx = rx * (0.58 + state.waterCount * 0.1);
+          const wry = ry * (0.56 + state.waterCount * 0.1);
+          ctx.fillStyle = `rgba(125, 211, 252, ${0.32 * waterFade})`;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 4, wrx, wry, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Clay lumps (before fully dissolved)
+        const meltRatio = state.mix1Progress / 100;
+        if (state.clayAdded && meltRatio < 0.98) {
+          state.clayLumps.forEach((lump) => {
+            if (!lump.settled) {
+              lump.vy += 0.95;
+              lump.y += lump.vy;
+              if (lump.y >= lump.ty) {
+                lump.y = lump.ty;
+                lump.vy = 0;
+                lump.settled = true;
+              }
+            }
+            const curR = lump.r * (1 + meltRatio * 0.48);
+            const alpha = Math.max(0, 1 - meltRatio * 1.12);
+            const grad = ctx.createRadialGradient(
+              lump.x - curR * 0.3, lump.y - curR * 0.3, curR * 0.15,
+              lump.x, lump.y, curR
+            );
+            grad.addColorStop(0, state.color.light);
+            grad.addColorStop(0.65, state.color.hex);
+            grad.addColorStop(1, mixColor(state.color.hex, '#ffffff', 0.1));
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(lump.x, lump.y, curR, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+        }
+
+        // Blended base / fluffy slime blob
+        if (meltRatio > 0.08) {
+          const fluffBlend = 0.24 + Math.min(1, state.mix2Progress / 100) * 0.2;
+          const baseColor = mixColor(state.color.hex, '#ffffff', fluffBlend);
+          const edgeColor = mixColor(state.color.hex, '#ffffff', Math.max(0.08, fluffBlend - 0.14));
+          const scale = 0.62 + meltRatio * 0.18 + (state.mix2Progress / 100) * 0.1;
+
+          // Update elastic nodes
+          const springK = state.finished ? 0.14 : 0.18;
+          const damping = state.finished ? 0.82 : 0.78;
+          for (let i = 0; i < state.slimeNodes.length; i++) {
+            const n = state.slimeNodes[i];
+            const wobble = state.finished
+              ? Math.sin(state.time * 2.2 + n.angle * 3) * 2.5
+              : Math.sin(state.swirlAngle * 2 + n.angle * 3) * (2.5 + state.swirlSpeed * 32);
+            const force = (wobble - n.disp) * springK;
+            n.vel = (n.vel + force) * damping;
+            n.disp += n.vel;
+          }
+
+          // Smooth spring back for stretch
+          if (!state.pullActive) {
+            state.stretchX *= 0.86;
+            state.stretchY *= 0.86;
+          }
+
+          const blobCx = cx + state.stretchX * 0.35;
+          const blobCy = cy + state.stretchY * 0.35;
+
+          const grad = ctx.createRadialGradient(
+            blobCx - rx * 0.25, blobCy - ry * 0.25, 16,
+            blobCx, blobCy, rx * scale * 1.15
+          );
+          grad.addColorStop(0, mixColor(baseColor, '#ffffff', 0.36));
+          grad.addColorStop(0.65, baseColor);
+          grad.addColorStop(1, edgeColor);
+
+          ctx.globalAlpha = Math.min(1, meltRatio * 1.25);
+          ctx.beginPath();
+          state.slimeNodes.forEach((n, i) => {
+            const pullBoost = Math.max(0, Math.cos(n.angle - Math.atan2(state.stretchY, state.stretchX))) *
+              Math.hypot(state.stretchX, state.stretchY) * 0.45;
+            const px = blobCx + Math.cos(n.angle) * (rx * scale + n.disp + pullBoost);
+            const py = blobCy + Math.sin(n.angle) * (ry * scale + n.disp + pullBoost * 0.72);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // Glossy swirl ribbons while mixing
+          ctx.save();
+          ctx.translate(blobCx, blobCy);
+          ctx.rotate(state.swirlAngle);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+          ctx.lineWidth = state.finished ? 7 : 5;
+          ctx.lineCap = 'round';
+          for (let i = 0; i < 3; i++) {
+            ctx.beginPath();
+            ctx.arc(0, 0, rx * (0.22 + i * 0.14), i * 1.4, i * 1.4 + 1.35);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Final glossy sheen highlight
+          ctx.beginPath();
+          ctx.ellipse(blobCx - rx * 0.22, blobCy - ry * 0.22, rx * 0.22, ry * 0.11, -0.45, 0, Math.PI * 2);
+          ctx.fillStyle = state.finished ? 'rgba(255, 255, 255, 0.56)' : 'rgba(255, 255, 255, 0.35)';
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        // Foam puffs sitting on top before being mixed into mix2
+        const foamFade = Math.max(0, 1 - state.mix2Progress / 100);
+        if (state.foamPuffs.length > 0 && foamFade > 0.02) {
+          state.foamPuffs.forEach((p) => {
+            if (!p.settled) {
+              p.y += (p.ty - p.y) * 0.16;
+              if (Math.abs(p.ty - p.y) < 1.2) p.settled = true;
+            }
+            const angleOff = state.swirlAngle * 0.7;
+            const dx = p.x - cx;
+            const dy = p.y - cy;
+            const rxPos = cx + dx * Math.cos(angleOff) - dy * Math.sin(angleOff);
+            const ryPos = cy + dx * Math.sin(angleOff) + dy * Math.cos(angleOff);
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.9 * foamFade})`;
+            ctx.beginPath();
+            ctx.arc(p.settled ? rxPos : p.x, p.settled ? ryPos : p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = `rgba(203, 213, 225, ${0.55 * foamFade})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          });
+        }
+
+        // Decorations embedded inside the creamy slime while mixing
+        drawSlimeDecor(cx, cy, rx * 0.85, ry * 0.85, state.swirlAngle * 0.85, 0, 0);
+
+        // Poke ripples
+        state.pokeRipples = state.pokeRipples.filter((r) => r.alpha > 0.03);
+        state.pokeRipples.forEach((r) => {
+          r.r += 2.6;
+          r.alpha *= 0.92;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${r.alpha})`;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        });
+
+        ctx.restore();
+      }
+
+      function drawSlimeDecor(cx, cy, rx, ry, rotOffset, sx, sy) {
+        // Foam beads (كور فلينية / فلوام)
+        state.foamBeads.forEach((b) => {
+          const a = b.angle + rotOffset;
+          const bx = cx + Math.cos(a) * rx * b.dist + sx * b.dist;
+          const by = cy + Math.sin(a) * ry * b.dist + sy * b.dist;
+          ctx.beginPath();
+          ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = b.color;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(bx - b.r * 0.28, by - b.r * 0.28, b.r * 0.28, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // Sequins / stars (ترتر)
+        state.sequins.forEach((q) => {
+          const a = q.angle + rotOffset * 0.9;
+          const qx = cx + Math.cos(a) * rx * q.dist + sx * q.dist;
+          const qy = cy + Math.sin(a) * ry * q.dist + sy * q.dist;
+          ctx.save();
+          ctx.translate(qx, qy);
+          ctx.rotate(q.rot + rotOffset * 1.4);
+          ctx.fillStyle = q.color;
+          ctx.globalAlpha = 0.92;
+          if (q.shape === 'star') {
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+              const ang = (i * Math.PI * 2) / 5 - Math.PI / 2;
+              const inner = ang + Math.PI / 5;
+              if (i === 0) ctx.moveTo(Math.cos(ang) * q.size, Math.sin(ang) * q.size);
+              else ctx.lineTo(Math.cos(ang) * q.size, Math.sin(ang) * q.size);
+              ctx.lineTo(Math.cos(inner) * q.size * 0.45, Math.sin(inner) * q.size * 0.45);
+            }
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.ellipse(0, 0, q.size * 0.85, q.size * 0.65, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        // Fine sparkling glitter (جليتر ناعم)
+        state.glitterSpecs.forEach((g) => {
+          const a = g.angle + rotOffset * 0.7;
+          const gx = cx + Math.cos(a) * rx * g.dist + sx * g.dist;
+          const gy = cy + Math.sin(a) * ry * g.dist + sy * g.dist;
+          const twinkle = 0.45 + 0.55 * Math.sin(state.time * 4.2 + g.phase);
+          ctx.save();
+          ctx.globalAlpha = twinkle;
+          ctx.fillStyle = g.color;
+          ctx.beginPath();
+          ctx.arc(gx, gy, g.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      function drawSmoothClosedCurve(points) {
+        const len = points.length;
+        ctx.beginPath();
+        const mid0x = (points[len - 1].x + points[0].x) * 0.5;
+        const mid0y = (points[len - 1].y + points[0].y) * 0.5;
+        ctx.moveTo(mid0x, mid0y);
+        for (let i = 0; i < len; i++) {
+          const p = points[i];
+          const next = points[(i + 1) % len];
+          const mx = (p.x + next.x) * 0.5;
+          const my = (p.y + next.y) * 0.5;
+          ctx.quadraticCurveTo(p.x, p.y, mx, my);
+        }
+        ctx.closePath();
+      }
+
+      function drawFinishedSlime() {
+        const { cx, cy, rx, ry } = getBowlGeometry();
+
+        // Auto-stretch animation when enabled
+        if (state.autoStretchActive && !state.pullActive) {
+          state.autoStretchPhase += 0.036;
+          const targetX = Math.sin(state.autoStretchPhase) * width * 0.34;
+          const targetY = Math.cos(state.autoStretchPhase * 1.4) * height * 0.14;
+          state.stretchX += (targetX - state.stretchX) * 0.12;
+          state.stretchY += (targetY - state.stretchY) * 0.12;
+          state.foldMomentum = Math.min(0.11, state.foldMomentum + 0.004);
+          state.fluffAir = Math.min(1, state.fluffAir + 0.0012);
+          if (Math.abs(Math.sin(state.autoStretchPhase)) > 0.92 && Math.random() < 0.09) {
+            sfx.playStretch(0.95);
+          }
+        } else if (!state.pullActive) {
+          // Gooey, pillowy sticky rebound (تدبق ناعم)
+          const ax = -state.stretchX * 0.095;
+          const ay = -state.stretchY * 0.095;
+          state.stretchVelX = (state.stretchVelX + ax) * 0.84;
+          state.stretchVelY = (state.stretchVelY + ay) * 0.84;
+          state.stretchX += state.stretchVelX;
+          state.stretchY += state.stretchVelY;
+        } else {
+          state.stretchVelX = 0;
+          state.stretchVelY = 0;
+        }
+
+        // Smooth continuous folding swirl physics
+        state.foldAngle += 0.012 + state.foldMomentum;
+        state.foldMomentum *= 0.965;
+
+        const pullDist = Math.hypot(state.stretchX, state.stretchY);
+        const pullAngle = Math.atan2(state.stretchY, state.stretchX);
+
+        // Update elastic pillowy nodes
+        for (let i = 0; i < state.slimeNodes.length; i++) {
+          const n = state.slimeNodes[i];
+          const wobble = Math.sin(state.time * 2.1 + n.angle * 3 + state.foldAngle * 0.5) * (3.6 + state.foldMomentum * 35);
+          const force = (wobble - n.disp) * 0.11;
+          n.vel = (n.vel + force) * 0.84;
+          n.disp += n.vel;
+        }
+
+        // Color stays pure & gets slightly fluffier/creamier as you knead & fold it!
+        const creamLevel = 0.30 + state.fluffAir * 0.14;
+        const baseColor = mixColor(state.color.hex, '#ffffff', creamLevel);
+        const swirlColor = mixColor(state.color.hex, '#ffffff', Math.min(0.86, creamLevel + 0.36));
+        const edgeColor = mixColor(state.color.hex, '#ffffff', Math.max(0.12, creamLevel - 0.16));
+
+        const blobCx = cx + state.stretchX * 0.22;
+        const blobCy = cy + state.stretchY * 0.22;
+        const puffBoost = 1 + state.fluffAir * 0.09;
+        const baseRx = rx * 0.82 * puffBoost;
+        const baseRy = ry * 0.8 * puffBoost;
+
+        // Compute stretched smooth points with gooey waist pinch & taffy tip
+        const stretchFactor = Math.min(1.65, pullDist / (rx * 0.88));
+        const pts = state.slimeNodes.map((n) => {
+          const align = Math.cos(n.angle - pullAngle);
+          const pullForward = align > 0 ? Math.pow(align, 1.32) * pullDist * 0.82 : align * pullDist * 0.12;
+          const waistPinch = (1 - Math.abs(align)) * stretchFactor * 24;
+          const px = blobCx + Math.cos(n.angle) * (baseRx + n.disp - waistPinch) + Math.cos(pullAngle) * pullForward;
+          const py = blobCy + Math.sin(n.angle) * (baseRy + n.disp - waistPinch * 0.72) + Math.sin(pullAngle) * pullForward;
+          return { x: px, y: py };
+        });
+
+        ctx.save();
+        // Soft sticky gooey trailing threads (خيوط تدبق ناعمة عند التمغيط)
+        if (pullDist > 34) {
+          const threadAlpha = Math.min(0.72, (pullDist - 34) / 110);
+          ctx.save();
+          ctx.strokeStyle = mixColor(state.color.hex, '#ffffff', 0.48);
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = threadAlpha;
+          for (let i = -2; i <= 2; i++) {
+            const perpX = -Math.sin(pullAngle);
+            const perpY = Math.cos(pullAngle);
+            const spread = i * (16 + stretchFactor * 8);
+            const sx = blobCx + perpX * spread * 0.7;
+            const sy = blobCy + perpY * spread * 0.7;
+            const ex = blobCx + Math.cos(pullAngle) * (pullDist * 0.78 + baseRx * 0.45) + perpX * spread * 0.18;
+            const ey = blobCy + Math.sin(pullAngle) * (pullDist * 0.78 + baseRy * 0.45) + perpY * spread * 0.18;
+            const ctrlX = (sx + ex) * 0.5 + perpX * Math.sin(state.time * 3 + i) * 10;
+            const ctrlY = (sy + ey) * 0.5 + perpY * Math.sin(state.time * 3 + i) * 10;
+            ctx.lineWidth = Math.max(2.5, (1 - Math.abs(i) * 0.18) * (7 - stretchFactor * 1.4));
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.quadraticCurveTo(ctrlX, ctrlY, ex, ey);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Soft pastel drop shadow matching slime color
+        const _sc = hexToRgb(state.color.hex);
+        ctx.shadowColor = `rgba(${_sc.r}, ${_sc.g}, ${_sc.b}, 0.28)`;
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 12;
+
+        const grad = ctx.createRadialGradient(
+          blobCx - baseRx * 0.22 + state.stretchX * 0.12,
+          blobCy - baseRy * 0.26 + state.stretchY * 0.12,
+          14,
+          blobCx + state.stretchX * 0.2,
+          blobCy + state.stretchY * 0.2,
+          Math.max(baseRx * 1.25, pullDist * 0.95)
+        );
+        grad.addColorStop(0, mixColor(baseColor, '#ffffff', 0.34));
+        grad.addColorStop(0.68, baseColor);
+        grad.addColorStop(1, edgeColor);
+
+        drawSmoothClosedCurve(pts);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+
+        // Clip inside slime for fluffy folding swirls, gloss & decorations
+        ctx.clip();
+
+        // Fluffy butter-cream folding ribbons that keep swirling & mixing as you stretch!
+        ctx.save();
+        ctx.translate(blobCx + state.stretchX * 0.14, blobCy + state.stretchY * 0.14);
+        ctx.rotate(state.foldAngle);
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 4; i++) {
+          const offset = (i * Math.PI) / 2;
+          ctx.strokeStyle = i % 2 === 0 ? swirlColor : 'rgba(255, 255, 255, 0.44)';
+          ctx.globalAlpha = i % 2 === 0 ? 0.62 : 0.48;
+          ctx.lineWidth = 10 + state.fluffAir * 5;
+          ctx.beginPath();
+          ctx.arc(
+            Math.cos(offset) * 14,
+            Math.sin(offset) * 10,
+            baseRx * (0.2 + i * 0.135),
+            offset,
+            offset + 1.55 + state.foldMomentum * 2.5
+          );
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Silky parallel ribbon stretch ridges along pull direction
+        if (pullDist > 18) {
+          const ridgeTint = mixColor(state.color.hex, '#ffffff', 0.58);
+          ctx.save();
+          ctx.translate(blobCx + state.stretchX * 0.16, blobCy + state.stretchY * 0.16);
+          ctx.rotate(pullAngle);
+          ctx.lineCap = 'round';
+          for (let i = -4; i <= 4; i++) {
+            ctx.strokeStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.5)' : ridgeTint;
+            ctx.globalAlpha = 0.52 - Math.abs(i) * 0.06;
+            ctx.lineWidth = Math.max(2.5, 6.5 - Math.abs(i) * 0.6);
+            ctx.beginPath();
+            ctx.moveTo(-baseRx * 0.5, i * 14);
+            ctx.quadraticCurveTo(pullDist * 0.22, i * 6.5, pullDist * 0.68, i * 3);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Foam beads, glitter & sequins stretching & folding smoothly with the fluffy slime
+        drawSlimeDecor(blobCx, blobCy, baseRx, baseRy, state.foldAngle * 0.45, state.stretchX * 0.4, state.stretchY * 0.4);
+
+        // Soft whipped-cream rosette ridges (inspired by real fluffy butter slime)
+        ctx.save();
+        ctx.translate(blobCx + state.stretchX * 0.08, blobCy + state.stretchY * 0.08);
+        ctx.rotate(state.foldAngle * 0.35);
+        for (let rIdx = 0; rIdx < 5; rIdx++) {
+          const rad = baseRx * (0.14 + rIdx * 0.125);
+          ctx.beginPath();
+          ctx.arc(Math.cos(rIdx) * 3, Math.sin(rIdx) * 2, rad, rIdx * 0.7, rIdx * 0.7 + Math.PI * 1.42);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(Math.cos(rIdx) * 3 + 2, Math.sin(rIdx) * 2 + 2.5, rad, rIdx * 0.7, rIdx * 0.7 + Math.PI * 1.35);
+          ctx.strokeStyle = mixColor(state.color.hex, '#ffffff', 0.05);
+          ctx.globalAlpha = 0.14;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+
+        // Real persistent 3D finger dimples that slowly puff back up
+        const dimpleShade = mixColor(state.color.hex, '#000000', 0.12);
+        state.dimples = state.dimples.filter((d) => d.depth > 0.03);
+        state.dimples.forEach((d) => {
+          d.depth *= 0.992;
+          const dx = blobCx + d.ox + state.stretchX * 0.16;
+          const dy = blobCy + d.oy + state.stretchY * 0.16;
+          const dr = d.r * (0.68 + d.depth * 0.32);
+          const dg = ctx.createRadialGradient(dx, dy - dr * 0.15, dr * 0.1, dx, dy, dr);
+          dg.addColorStop(0, `rgba(${hexToRgb(dimpleShade).r}, ${hexToRgb(dimpleShade).g}, ${hexToRgb(dimpleShade).b}, ${0.30 * d.depth})`);
+          dg.addColorStop(0.75, `rgba(${hexToRgb(dimpleShade).r}, ${hexToRgb(dimpleShade).g}, ${hexToRgb(dimpleShade).b}, ${0.12 * d.depth})`);
+          dg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = dg;
+          ctx.beginPath();
+          ctx.ellipse(dx, dy, dr * 1.05, dr * 0.92, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Soft lower rim highlight of each dimple
+          ctx.beginPath();
+          ctx.arc(dx, dy + dr * 0.14, dr * 0.82, Math.PI * 0.15, Math.PI * 0.85);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.42 * d.depth})`;
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        });
+
+        // Main glossy cream highlight patch
+        ctx.beginPath();
+        ctx.ellipse(blobCx - baseRx * 0.26, blobCy - baseRy * 0.28, baseRx * 0.26, baseRy * 0.13, -0.42, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+        ctx.fill();
+
+        // Poke ripples inside slime
+        state.pokeRipples = state.pokeRipples.filter((r) => r.alpha > 0.03);
+        state.pokeRipples.forEach((r) => {
+          r.r += 3.2;
+          r.alpha *= 0.91;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${r.alpha})`;
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+        });
+
+        ctx.restore();
+      }
+
+      function drawFallingDrops() {
+        const { cy } = getBowlGeometry();
+        state.fallingDrops = state.fallingDrops.filter((d) => d.y < cy + 20);
+        state.fallingDrops.forEach((d) => {
+          d.vy += d.single ? 0.32 : 0.45;
+          d.y += d.vy;
+          ctx.save();
+          if (d.single) {
+            // Draw glossy liquid soap droplet (teardrop)
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.moveTo(d.x, d.y - d.r * 1.4);
+            ctx.bezierCurveTo(d.x + d.r, d.y, d.x + d.r, d.y + d.r, d.x, d.y + d.r);
+            ctx.bezierCurveTo(d.x - d.r, d.y + d.r, d.x - d.r, d.y, d.x, d.y - d.r * 1.4);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+            ctx.beginPath();
+            ctx.arc(d.x - 3, d.y + 1, 3, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = d.color;
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          if (d.y >= cy + 4 && d.single) {
+            state.pokeRipples.push({ x: d.x, y: cy, r: 8, alpha: 0.9 });
+            spawnSparkles(12);
+          }
+        });
+      }
+
+      function drawSpoon() {
+        if (!state.spoonActive || ![2, 4, 6].includes(state.stepIndex)) return;
+        const x = state.spoonX;
+        const y = state.spoonY;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(-0.55);
+        // Handle
+        ctx.fillStyle = '#8b5cf6';
+        ctx.beginPath();
+        ctx.roundRect(-6, -110, 12, 95, 6);
+        ctx.fill();
+        // Spoon head
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 18, 25, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawSparkles() {
+        state.sparkles = state.sparkles.filter((s) => s.life > 0.04);
+        state.sparkles.forEach((s) => {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.life *= 0.95;
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.globalAlpha = s.life;
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2;
+            ctx.lineTo(Math.cos(a) * s.size, Math.sin(a) * s.size);
+            ctx.lineTo(Math.cos(a + Math.PI / 4) * s.size * 0.35, Math.sin(a + Math.PI / 4) * s.size * 0.35);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      function drawConfetti() {
+        state.confetti = state.confetti.filter((c) => c.life > 0.02);
+        state.confetti.forEach((c) => {
+          c.x += c.vx;
+          c.y += c.vy;
+          c.vy += 0.24;
+          c.rot += c.vr;
+          c.life -= 0.01;
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.globalAlpha = c.life;
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.size / 2, -c.size / 3, c.size, c.size * 0.65);
+          ctx.restore();
+        });
+      }
+
+      function render() {
+        state.time += 0.016;
+        state.swirlAngle += state.swirlSpeed;
+        state.swirlSpeed *= 0.94;
+
+        ctx.clearRect(0, 0, width, height);
+        drawTable();
+        if (state.finished) {
+          ctx.save();
+          ctx.globalAlpha = 0.28;
+          drawBowlBack();
+          ctx.restore();
+          drawFinishedSlime();
+        } else {
+          drawBowlBack();
+          drawBowlContents();
+          drawBowlFrontGlass();
+        }
+        drawFallingDrops();
+        drawSpoon();
+        drawSparkles();
+        drawConfetti();
+
+        rafId = requestAnimationFrame(render);
+      }
+
+      // Initialize
+      buildStaticUI();
+      resizeCanvas();
+      syncUI();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
