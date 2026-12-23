@@ -1076,17 +1076,51 @@
       }
       /* Show colors only when picking/painting colors */
       .app[data-step="glue_color"] .ctrl-colors,
-      .app[data-step="fill_shapes"] .ctrl-colors,
-      .app[data-step="finished"] .ctrl-colors {
+      .app[data-step="fill_shapes"] .ctrl-colors {
         display: block;
       }
-      /* Show frame picker & PNG export only on the final finished board */
+      /* On finished step: keep ONLY compact frames + single-row export/replay so the artwork gets max height */
       .app[data-step="finished"] .ctrl-frames,
       .app[data-step="finished"] .ctrl-export {
         display: block;
       }
-      /* Hide the 6-tool shelf once all tools are done so finished board shines */
-      .app[data-step="finished"] .ctrl-shelf {
+      .app[data-step="finished"] .ctrl-shelf,
+      .app[data-step="finished"] .ctrl-colors,
+      .app[data-step="finished"] .canvas-hint {
+        display: none;
+      }
+      .app[data-step="finished"] .panel-card {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 4px;
+        padding: 5px 7px;
+      }
+      .app[data-step="finished"] .frame-btn {
+        padding: 3px 2px;
+        min-height: 26px;
+        font-size: 0.64rem;
+      }
+      .app[data-step="finished"] .export-row {
+        gap: 4px;
+      }
+      .app[data-step="finished"] .export-btn {
+        padding: 3px 4px;
+        min-height: 26px;
+        font-size: 0.64rem;
+      }
+      .app[data-step="finished"] .play-actions.show {
+        gap: 4px;
+      }
+      .app[data-step="finished"] .play-actions .primary-btn {
+        padding: 5px 8px;
+        min-height: 28px;
+        font-size: 0.68rem;
+      }
+      .app[data-step="finished"] .stage-card {
+        padding: 6px;
+        gap: 4px;
+      }
+      .app[data-step="finished"] .mix-bar-wrap {
         display: none;
       }
       /* Keep draw actions side-by-side in ONE slim bar during free drawing */
