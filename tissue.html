@@ -1,1 +1,3113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>محاكي لوحة عجينة المناديل التفاعلي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-a: #fdf7f2;
+      --bg-b: #f7eef0;
+      --surface: rgba(255, 255, 255, 0.9);
+      --surface-strong: #ffffff;
+      --border: rgba(148, 120, 110, 0.22);
+      --text: #27201d;
+      --muted: #6f625c;
+      --accent: #e11d48;
+      --accent-2: #d97706;
+      --success: #10b981;
+      --shadow: 0 18px 45px rgba(58, 36, 28, 0.09);
+      --radius: 22px;
+    }
 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      overscroll-behavior: none;
+      font-family: "Cairo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(225, 29, 72, 0.11), transparent 34%),
+        radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.14), transparent 36%),
+        radial-gradient(circle at 75% 88%, rgba(251, 191, 36, 0.11), transparent 36%),
+        linear-gradient(155deg, var(--bg-a), var(--bg-b));
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 100dvh;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 9px 14px;
+      box-shadow: 0 8px 24px rgba(58, 36, 28, 0.05);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      box-shadow: 0 8px 18px rgba(225, 29, 72, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand p {
+      margin: 1px 0 0;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: #fffaf7;
+      border-color: rgba(225, 29, 72, 0.35);
+    }
+
+    .icon-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.active-opt {
+      background: rgba(225, 29, 72, 0.1);
+      border-color: var(--accent);
+      color: #be123c;
+    }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 5px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 7px;
+    }
+
+    .step-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 5px 3px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1.2;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .step-pill .step-num {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: #e7dfd9;
+      color: #5b4d46;
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      margin-bottom: 2px;
+      transition: all 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .step-pill.active {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.11), rgba(217, 119, 6, 0.1));
+      border-color: rgba(225, 29, 72, 0.35);
+      color: var(--text);
+    }
+
+    .step-pill.active .step-num {
+      background: linear-gradient(135deg, #e11d48, #f43f5e);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.32);
+    }
+
+    .step-pill.done {
+      color: #047857;
+    }
+
+    .step-pill.done .step-num {
+      background: var(--success);
+      color: #fff;
+    }
+
+    /* Main Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(310px, 0.88fr);
+      gap: 15px;
+      flex: 1;
+      align-items: start;
+    }
+
+    /* Stage Card */
+    .stage-card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stage-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(253, 246, 240, 0.9));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 13px;
+    }
+
+    .stage-instruction {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .stage-instruction-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: rgba(225, 29, 72, 0.11);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .stage-instruction h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .stage-instruction p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .stage-chip {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(217, 119, 6, 0.12);
+      color: #b45309;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 320px;
+      max-height: 510px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #f5ebe0;
+      border: 1px solid rgba(148, 120, 110, 0.25);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: crosshair;
+    }
+
+    .canvas-wrap.finished-mode {
+      cursor: default;
+    }
+
+    .canvas-wrap.drop-ready {
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.45), 0 12px 30px rgba(225, 29, 72, 0.16);
+      border-color: var(--accent);
+    }
+
+    .canvas-wrap.drop-hover {
+      box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.55), 0 14px 36px rgba(16, 185, 129, 0.22);
+      border-color: var(--success);
+    }
+
+    canvas#simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(39, 32, 29, 0.84);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 13px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #27201d;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(39, 32, 29, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+      white-space: nowrap;
+      z-index: 10;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.good {
+      background: #047857;
+    }
+
+    .toast.warn {
+      background: #b45309;
+    }
+
+    /* Progress bar */
+    .mix-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 2px;
+    }
+
+    .mix-bar-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 100px;
+    }
+
+    .mix-bar {
+      flex: 1;
+      height: 9px;
+      border-radius: 999px;
+      background: #e7dfd9;
+      overflow: hidden;
+    }
+
+    .mix-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e11d48, #f59e0b);
+      transition: width 0.14s linear;
+    }
+
+    .mix-bar-pct {
+      font-size: 0.76rem;
+      font-weight: 800;
+      min-width: 36px;
+      text-align: left;
+      color: var(--text);
+    }
+
+    /* Right Panel */
+    .panel-card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 0.86rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .color-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 8px rgba(39, 32, 29, 0.16);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .color-dot:hover {
+      transform: scale(1.1);
+    }
+
+    .color-dot.selected {
+      box-shadow: 0 0 0 3px var(--text), 0 4px 12px rgba(39, 32, 29, 0.24);
+      transform: scale(1.08);
+    }
+
+    .frame-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .frame-btn {
+      padding: 6px 4px;
+      font-size: 0.72rem;
+      border-radius: 11px;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .frame-swatch {
+      width: 24px;
+      height: 12px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      display: block;
+    }
+
+    .shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tool-btn {
+      appearance: none;
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 7px 4px 6px;
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(58, 36, 28, 0.05);
+      transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .tool-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(225, 29, 72, 0.45);
+      box-shadow: 0 8px 18px rgba(58, 36, 28, 0.08);
+    }
+
+    .tool-btn.dragging-src {
+      opacity: 0.35;
+      transform: scale(0.95);
+    }
+
+    .tool-btn.pulse {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.08), rgba(245, 158, 11, 0.08));
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.16);
+    }
+
+    .tool-btn.completed {
+      border-color: rgba(16, 185, 129, 0.38);
+      background: rgba(236, 253, 245, 0.78);
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.44;
+      cursor: not-allowed;
+    }
+
+    .shelf-img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      border-radius: 10px;
+    }
+
+    .shelf-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .tool-badge {
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #f2ece7;
+      color: #5b4d46;
+      white-space: nowrap;
+    }
+
+    .tool-btn.pulse .tool-badge {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .tool-btn.completed .tool-badge {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 9999;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid var(--accent);
+      box-shadow: 0 18px 36px rgba(225, 29, 72, 0.28);
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .drag-ghost img.ghost-img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    /* Action buttons */
+    .draw-actions {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .draw-actions.show {
+      display: flex;
+    }
+
+    .draw-actions-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .quick-skip-btn {
+      appearance: none;
+      width: 100%;
+      border: 1px dashed rgba(225, 29, 72, 0.44);
+      background: rgba(255, 241, 242, 0.78);
+      color: #be123c;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .quick-skip-btn:hover {
+      background: rgba(255, 228, 230, 0.94);
+    }
+
+    .quick-skip-btn.hidden {
+      display: none;
+    }
+
+    .export-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .export-btn {
+      padding: 8px 6px;
+      font-size: 0.75rem;
+      border-radius: 12px;
+      background: #fffaf5;
+      border: 1.5px solid rgba(217, 119, 6, 0.28);
+      color: var(--text);
+    }
+
+    .export-btn:hover:not(:disabled) {
+      background: #fff3e6;
+      border-color: rgba(217, 119, 6, 0.55);
+    }
+
+    /* Meters */
+    .meters {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(250, 245, 240, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .meter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .meter-top .val {
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .meter-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #e7dfd9;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .meter-pulp { background: linear-gradient(90deg, #38bdf8, #0ea5e9); }
+    .meter-hearts { background: linear-gradient(90deg, #fb7185, #e11d48); }
+    .meter-white { background: linear-gradient(90deg, #d6ccc2, #a89f91); }
+
+    .play-actions {
+      display: none;
+    }
+
+    .play-actions.show {
+      display: block;
+    }
+
+    .primary-btn {
+      appearance: none;
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #e11d48, #f43f5e);
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.24);
+      transition: transform 0.14s ease, filter 0.14s ease;
+      min-height: 40px;
+    }
+
+    .primary-btn:hover { filter: brightness(1.04); }
+    .primary-btn:active { transform: scale(0.97); }
+    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    .secondary-btn {
+      appearance: none;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+      background: #fff;
+      cursor: pointer;
+      min-height: 38px;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .secondary-btn:hover { background: #fffaf7; }
+    .secondary-btn:active { transform: scale(0.97); }
+
+    /* Export Preview Modal */
+    .export-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(39, 32, 29, 0.64);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .export-modal.show {
+      display: flex;
+    }
+
+    .export-modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .export-modal-card h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .export-modal-card p {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .export-preview-box {
+      background:
+        repeating-conic-gradient(#f1ede9 0% 25%, #ffffff 0% 50%)
+        50% / 16px 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: grid;
+      place-items: center;
+      max-height: 52vh;
+      overflow: hidden;
+    }
+
+    .export-preview-box img {
+      max-width: 100%;
+      max-height: 48vh;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(39, 32, 29, 0.14);
+      -webkit-touch-callout: default;
+      user-select: auto;
+    }
+
+    .export-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Mobile-First Single-Viewport Polish (matching slime.html) */
+    @media (max-width: 860px) {
+      html, body {
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
+      }
+      .app {
+        height: 100dvh;
+        max-height: 100dvh;
+        padding: max(6px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+        gap: 6px;
+        overflow: hidden;
+      }
+      .header {
+        padding: 6px 10px;
+        border-radius: 14px;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+      }
+      .brand-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        font-size: 15px;
+      }
+      .brand h1 {
+        font-size: 0.88rem;
+      }
+      .brand p {
+        display: none;
+      }
+      .icon-btn {
+        padding: 5px 9px;
+        font-size: 0.72rem;
+        border-radius: 10px;
+      }
+      /* Compact single-row 8-step stepper (no scrolling needed) */
+      .stepper {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 3px;
+        padding: 4px;
+        border-radius: 12px;
+        flex-shrink: 0;
+        overflow: hidden;
+      }
+      .step-pill {
+        flex-direction: column;
+        gap: 1px;
+        padding: 3px 1px;
+        font-size: 0.52rem;
+        border-radius: 8px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+      .step-pill .step-num {
+        width: 17px;
+        height: 17px;
+        font-size: 0.6rem;
+        margin-bottom: 1px;
+      }
+      .workspace {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+      /* Compact controls/tools bar ABOVE the canvas on mobile */
+      .panel-card {
+        order: -1;
+        width: 100%;
+        padding: 7px 8px;
+        gap: 5px;
+        border-radius: 14px;
+        flex-shrink: 0;
+      }
+      .panel-title {
+        display: none;
+      }
+      .color-row {
+        gap: 6px;
+        margin-top: 0 !important;
+        justify-content: space-between;
+      }
+      .color-dot {
+        width: 24px;
+        height: 24px;
+        border-width: 2px;
+      }
+      .frame-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+      }
+      .frame-btn {
+        padding: 4px 3px;
+        font-size: 0.66rem;
+        min-height: 28px;
+        border-radius: 9px;
+      }
+      .frame-swatch {
+        width: 12px;
+        height: 12px;
+      }
+      /* All 6 tools in one tight horizontal row above the canvas */
+      .shelf-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 4px;
+      }
+      .tool-btn {
+        width: 100%;
+        min-width: 0;
+        padding: 4px 2px 3px;
+        gap: 2px;
+        border-radius: 11px;
+      }
+      .shelf-img {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+      }
+      .shelf-label {
+        font-size: 0.54rem;
+        line-height: 1.1;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .tool-badge {
+        font-size: 0.5rem;
+        padding: 1px 4px;
+      }
+      .draw-actions {
+        gap: 4px;
+      }
+      .draw-actions .primary-btn,
+      .draw-actions .secondary-btn {
+        padding: 6px 6px;
+        font-size: 0.68rem;
+        border-radius: 10px;
+      }
+      .quick-skip-btn {
+        padding: 5px 8px;
+        font-size: 0.68rem;
+        border-radius: 10px;
+      }
+      .export-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px;
+      }
+      .export-btn {
+        padding: 4px 6px;
+        font-size: 0.66rem;
+        min-height: 28px;
+        border-radius: 9px;
+      }
+      .meters {
+        display: none;
+      }
+      .play-actions.show {
+        gap: 5px;
+      }
+      .play-actions .primary-btn {
+        padding: 6px 8px;
+        font-size: 0.72rem;
+        border-radius: 10px;
+      }
+      .stage-card {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        padding: 8px;
+        gap: 6px;
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      .stage-banner {
+        padding: 6px 9px;
+        border-radius: 11px;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .stage-instruction-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+        border-radius: 9px;
+      }
+      .stage-instruction h2 {
+        font-size: 0.78rem;
+      }
+      .stage-instruction p {
+        display: none;
+      }
+      .stage-chip {
+        font-size: 0.65rem;
+        padding: 3px 7px;
+      }
+      .canvas-wrap {
+        flex: 1;
+        min-height: 0;
+        max-height: none;
+        aspect-ratio: auto;
+        border-radius: 14px;
+      }
+      .canvas-hint {
+        font-size: 0.66rem;
+        padding: 4px 10px;
+        bottom: 8px;
+      }
+      .mix-bar-wrap {
+        padding: 0 2px;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .mix-bar-label {
+        font-size: 0.66rem;
+        min-width: auto;
+      }
+      .mix-bar {
+        height: 7px;
+      }
+      .mix-bar-pct {
+        font-size: 0.66rem;
+        min-width: 28px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .icon-btn #soundText {
+        display: none;
+      }
+      .shelf-img {
+        width: 32px;
+        height: 32px;
+      }
+      .shelf-label {
+        font-size: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">🎨</div>
+        <div>
+          <h1>محاكي لوحة عجينة المناديل</h1>
+          <p>كانفس • رسم حر • مناديل وموية • عصر • صمغ وأكريليك • ملقاط</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="soundToggle" class="icon-btn" type="button" aria-label="كتم أو تشغيل الصوت">
+          <span id="soundIcon">🔊</span>
+          <span id="soundText">الصوت</span>
+        </button>
+        <button id="resetBtn" class="icon-btn" type="button">
+          <span>↺</span>
+          <span>من جديد</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="stepper" id="stepper" aria-label="خطوات العمل"></nav>
+
+    <main class="workspace">
+      <section class="stage-card">
+        <div class="stage-banner">
+          <div class="stage-instruction">
+            <div class="stage-instruction-icon" id="stepIcon">🖼️</div>
+            <div>
+              <h2 id="stepTitle">1. جهّز لوحة الكانفس وأزل الغلاف</h2>
+              <p id="stepDesc">اسحب أو اضغط على «لوحة كانفس» لوضعها على الحامل ثم أزل غلافها البلاستيكي.</p>
+            </div>
+          </div>
+          <div class="stage-chip" id="stageStatus">1 / 8</div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="simCanvas"></canvas>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+          <div class="canvas-hint" id="canvasHint">اضغط أو اسحب «لوحة كانفس» للبدء</div>
+        </div>
+
+        <div class="mix-bar-wrap">
+          <span class="mix-bar-label" id="progressLabel">تقدّم الخطوة الحالية</span>
+          <div class="mix-bar"><div class="mix-bar-fill" id="progressFill"></div></div>
+          <span class="mix-bar-pct" id="progressPct">0%</span>
+        </div>
+      </section>
+
+      <aside class="panel-card">
+        <div>
+          <h3 class="panel-title">
+            <span>اختر لون الأكريليك</span>
+          </h3>
+          <div class="color-row" id="colorRow" style="margin-top: 7px;"></div>
+        </div>
+
+        <div>
+          <h3 class="panel-title" style="margin-bottom: 7px;">
+            <span>إطار اللوحة</span>
+          </h3>
+          <div class="frame-row">
+            <button id="btnFrameLight" class="icon-btn frame-btn" type="button">
+              <span class="frame-swatch" style="background: linear-gradient(135deg, #efe2cf, #d8c2a4);"></span>
+              <span>فاتح</span>
+            </button>
+            <button id="btnFrameWood" class="icon-btn frame-btn active-opt" type="button">
+              <span class="frame-swatch" style="background: linear-gradient(135deg, #c29b72, #8c6239);"></span>
+              <span>خشبي</span>
+            </button>
+            <button id="btnFrameDark" class="icon-btn frame-btn" type="button">
+              <span class="frame-swatch" style="background: linear-gradient(135deg, #5c4033, #3b261d);"></span>
+              <span>غامق</span>
+            </button>
+            <button id="btnFrameNone" class="icon-btn frame-btn" type="button">
+              <span class="frame-swatch" style="background: #ffffff;"></span>
+              <span>بدون</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="panel-title" style="margin-bottom: 7px;">
+            <span>الأدوات (اضغط أو اسحب لمنطقة العمل)</span>
+          </h3>
+          <div class="shelf-grid">
+            <button id="btnCan" class="tool-btn pulse" type="button" aria-label="لوحة كانفس">
+              <img class="shelf-img" src="data:image/jpeg;base64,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" alt="لوحة كانفس" draggable="false" />
+              <span class="shelf-label">لوحة كانفس</span>
+              <span class="tool-badge" id="badgeCan">ابدأ</span>
+            </button>
+
+            <button id="btnMarkerTool" class="tool-btn" type="button" disabled aria-label="قلم رسم حر">
+              <img class="shelf-img" src="data:image/jpeg;base64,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" alt="قلم رسم حر" draggable="false" />
+              <span class="shelf-label">قلم رسم حر</span>
+              <span class="tool-badge" id="badgeMarker">التالي</span>
+            </button>
+
+            <button id="btnTissue" class="tool-btn" type="button" disabled aria-label="مناديل سادة">
+              <img class="shelf-img" src="data:image/jpeg;base64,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" alt="مناديل سادة" draggable="false" />
+              <span class="shelf-label">مناديل سادة</span>
+              <span class="tool-badge" id="badgeTissue">التالي</span>
+            </button>
+
+            <button id="btnWater" class="tool-btn" type="button" disabled aria-label="موية">
+              <img class="shelf-img" src="data:image/jpeg;base64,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" alt="موية" draggable="false" />
+              <span class="shelf-label">موية</span>
+              <span class="tool-badge" id="badgeWater">التالي</span>
+            </button>
+
+            <button id="btnGlue" class="tool-btn" type="button" disabled aria-label="صمغ أبيض">
+              <img class="shelf-img" src="data:image/jpeg;base64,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" alt="صمغ أبيض" draggable="false" />
+              <span class="shelf-label">صمغ أبيض</span>
+              <span class="tool-badge" id="badgeGlue">التالي</span>
+            </button>
+
+            <button id="btnPaintTweezers" class="tool-btn" type="button" disabled aria-label="أكريليك وملقاط">
+              <img class="shelf-img" src="data:image/jpeg;base64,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" alt="ألوان أكريليك وملقاط" draggable="false" />
+              <span class="shelf-label">أكريليك وملقاط</span>
+              <span class="tool-badge" id="badgePaint">التالي</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="draw-actions" id="drawActions">
+          <button id="btnFinishDrawing" class="primary-btn" type="button" disabled>تم، انتهيت من الرسم ✓</button>
+          <div class="draw-actions-row">
+            <button id="btnClearDrawing" class="secondary-btn" type="button">مسح الرسم ↺</button>
+          </div>
+        </div>
+
+        <button id="quickFillBtn" class="quick-skip-btn hidden" type="button">إكمال الخطوة تلقائياً</button>
+
+        <div>
+          <h3 class="panel-title" style="margin-bottom: 7px;">
+            <span>حفظ الصورة (PNG)</span>
+          </h3>
+          <div class="export-row">
+            <button id="btnExportBoard" class="icon-btn export-btn" type="button">
+              <span>🖼️</span>
+              <span>اللوحة فقط</span>
+            </button>
+            <button id="btnExportFull" class="icon-btn export-btn" type="button">
+              <span>📸</span>
+              <span>مع الخلفية</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="meters">
+          <div class="meter-row">
+            <div class="meter-top">
+              <span>جاهزية عجينة المناديل</span>
+              <span class="val" id="valPulp">0%</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill meter-pulp" id="barPulp"></div></div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-top">
+              <span>تعبئة الرسمة بالملقاط</span>
+              <span class="val" id="valHearts">0%</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill meter-hearts" id="barHearts"></div></div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-top">
+              <span>تغطية الخلفية البيضاء</span>
+              <span class="val" id="valWhite">0%</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill meter-white" id="barWhite"></div></div>
+          </div>
+        </div>
+
+        <div class="play-actions" id="playActions">
+          <button id="btnReplay" class="primary-btn" type="button">رسم لوحة ثانية 🎨</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="exportModal" class="export-modal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="export-modal-card">
+      <h3 id="exportModalTitle">مشاركة الصورة بصيغة PNG</h3>
+      <p id="exportModalHint">اضغط «مشاركة PNG» لفتح قائمة المشاركة وحفظ الصورة أو إرسالها. ويمكنك أيضاً الضغط مطولاً على الصورة.</p>
+      <div class="export-preview-box">
+        <img id="exportPreviewImg" src="" alt="معاينة الصورة المصدرة" />
+      </div>
+      <div class="export-modal-actions">
+        <button id="btnShareExport" class="primary-btn" type="button">مشاركة PNG</button>
+        <button id="btnCloseExport" class="secondary-btn" type="button">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const COLORS = [
+        { id: 'red', name: 'أحمر كلاسيكي', hex: '#dc2626', light: '#ef4444', deep: '#991b1b' },
+        { id: 'rose', name: 'وردي توتي', hex: '#e11d48', light: '#fb7185', deep: '#9f1239' },
+        { id: 'pink', name: 'وردي ناعم', hex: '#ec4899', light: '#f472b6', deep: '#be185d' },
+        { id: 'violet', name: 'بنفسجي', hex: '#7c3aed', light: '#a78bfa', deep: '#5b21b6' },
+        { id: 'teal', name: 'تركواز', hex: '#0d9488', light: '#2dd4bf', deep: '#115e59' }
+      ];
+
+      const STEPS = [
+        {
+          id: 'canvas',
+          short: 'الكانفس',
+          icon: '🖼️',
+          title: '1. جهّز لوحة الكانفس وأزل الغلاف',
+          desc: 'اضغط أو اسحب «لوحة كانفس» للحامل ثم امسح لنزع الغلاف البلاستيكي.',
+          hint: 'اضغط أو اسحب «لوحة كانفس»'
+        },
+        {
+          id: 'draw',
+          short: 'الرسم الحر',
+          icon: '🖊️',
+          title: '2. ارسم بحرية بالقلم الأزرق',
+          desc: 'اضغط أو اسحب «قلم رسم حر» وارسم أي شكل تحبه على اللوحة ثم اضغط «تم».',
+          hint: 'اضغط أو اسحب «قلم رسم حر» للبدء'
+        },
+        {
+          id: 'soak',
+          short: 'مناديل وموية',
+          icon: '💧',
+          title: '3. مناديل سادة + شوي موية',
+          desc: 'ضع المناديل السادة في الصحن الأول، ثم أضف عليها شوي موية لتتبلّل.',
+          hint: 'اضغط أو اسحب «مناديل سادة» أولاً'
+        },
+        {
+          id: 'squeeze',
+          short: 'العصر والنقل',
+          icon: '🤲',
+          title: '4. اعصر المنديل وانقله للصحن الثاني',
+          desc: 'اعصر المنديل فوق صحن الموية، ثم اسحبه وحطه في الصحن الثاني (3 مرات).',
+          hint: 'اعصر المنديل فوق صحن الموية (1 / 3)'
+        },
+        {
+          id: 'glue_color',
+          short: 'صمغ وألوان',
+          icon: '🎨',
+          title: '5. أضف شوي صمغ وأكريليك واخلط',
+          desc: 'في الصحن الثاني: أضف صمغاً أبيض ثم لون الأكريليك وحرّك لخلط العجينة.',
+          hint: 'اضغط أو اسحب «صمغ أبيض» للصحن'
+        },
+        {
+          id: 'fill_shapes',
+          short: 'تعبئة الرسمة',
+          icon: '❤️',
+          title: '6. حط العجينة الملوّنة بالملقاط',
+          desc: 'مرّر بالملقاط فوق الرسمة لتعبئتها بعجينة المناديل الملوّنة البارزة.',
+          hint: 'مرّر بالملقاط داخل الرسمة'
+        },
+        {
+          id: 'fill_white',
+          short: 'الخلفية',
+          icon: '🤍',
+          title: '7. غطِّ الخلفية بالعجينة البيضاء',
+          desc: 'مرّر حول الرسمة لتغطية كامل الكانفس بدون ما تغطّي على اللون.',
+          hint: 'مرّر بالملقاط حول الرسمة'
+        },
+        {
+          id: 'finish',
+          short: 'اللوحة',
+          icon: '✨',
+          title: '8. لوحتك الفنية جاهزة!',
+          desc: 'غيّر إطار اللوحة أو احفظها PNG بالخلفية أو بدونها.',
+          hint: 'اختر الإطار أو اضغط حفظ الصورة PNG'
+        }
+      ];
+
+      class SoundFX {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this.noiseBuffer = null;
+          this.lastDab = 0;
+          this.lastMix = 0;
+        }
+        ensure() {
+          if (this.muted) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            this.ctx = new AC();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          if (!this.noiseBuffer && this.ctx) {
+            const len = Math.floor(this.ctx.sampleRate * 1.0);
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+            this.noiseBuffer = buf;
+          }
+          return this.ctx;
+        }
+        playWoodTap() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(210, t);
+          osc.frequency.exponentialRampToValueAtTime(95, t + 0.09);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.18, t + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.13);
+        }
+        playPlasticPeel() {
+          const ctx = this.ensure();
+          if (!ctx || !this.noiseBuffer) return;
+          const t = ctx.currentTime;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(2200, t);
+          bp.frequency.exponentialRampToValueAtTime(4200, t + 0.14);
+          bp.Q.value = 1.6;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.095, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          src.connect(bp).connect(g).connect(ctx.destination);
+          src.start(t, Math.random() * 0.4, 0.18);
+        }
+        playWater() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          [420, 560, 720].forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, t + i * 0.045);
+            osc.frequency.exponentialRampToValueAtTime(f * 1.35, t + i * 0.045 + 0.08);
+            g.gain.setValueAtTime(0.001, t + i * 0.045);
+            g.gain.linearRampToValueAtTime(0.09, t + i * 0.045 + 0.018);
+            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.045 + 0.12);
+            osc.connect(g).connect(ctx.destination);
+            osc.start(t + i * 0.045);
+            osc.stop(t + i * 0.045 + 0.13);
+          });
+        }
+        playSqueeze() {
+          const now = performance.now();
+          if (now - this.lastMix < 95) return;
+          this.lastMix = now;
+          const ctx = this.ensure();
+          if (!ctx || !this.noiseBuffer) return;
+          const t = ctx.currentTime;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(800 + Math.random() * 600, t);
+          bp.Q.value = 1.4;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.08, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+          src.connect(bp).connect(g).connect(ctx.destination);
+          src.start(t, Math.random() * 0.5, 0.1);
+        }
+        playMarker() {
+          const now = performance.now();
+          if (now - this.lastDab < 85) return;
+          this.lastDab = now;
+          const ctx = this.ensure();
+          if (!ctx || !this.noiseBuffer) return;
+          const t = ctx.currentTime;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(2200 + Math.random() * 700, t);
+          bp.Q.value = 2.6;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.055, t + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+          src.connect(bp).connect(g).connect(ctx.destination);
+          src.start(t, Math.random() * 0.5, 0.1);
+        }
+        playPulpMix() {
+          const now = performance.now();
+          if (now - this.lastMix < 105) return;
+          this.lastMix = now;
+          const ctx = this.ensure();
+          if (!ctx || !this.noiseBuffer) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const og = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(165 + Math.random() * 55, t);
+          osc.frequency.exponentialRampToValueAtTime(240 + Math.random() * 40, t + 0.08);
+          og.gain.setValueAtTime(0.001, t);
+          og.gain.linearRampToValueAtTime(0.06, t + 0.015);
+          og.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+          osc.connect(og).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.11);
+
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(980 + Math.random() * 480, t);
+          bp.Q.value = 1.6;
+          const ng = ctx.createGain();
+          ng.gain.setValueAtTime(0.001, t);
+          ng.gain.linearRampToValueAtTime(0.045, t + 0.015);
+          ng.gain.exponentialRampToValueAtTime(0.001, t + 0.085);
+          src.connect(bp).connect(ng).connect(ctx.destination);
+          src.start(t, Math.random() * 0.5, 0.09);
+        }
+        playDab() {
+          const now = performance.now();
+          if (now - this.lastDab < 58) return;
+          this.lastDab = now;
+          const ctx = this.ensure();
+          if (!ctx || !this.noiseBuffer) return;
+          const t = ctx.currentTime;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(1400 + Math.random() * 1400, t);
+          bp.Q.value = 1.9;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.095, t + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+          src.connect(bp).connect(g).connect(ctx.destination);
+          src.start(t, Math.random() * 0.6, 0.06);
+        }
+        playPlop() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(280, t);
+          osc.frequency.exponentialRampToValueAtTime(620, t + 0.09);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.14, t + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.16);
+        }
+        playSuccess() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(n, t + i * 0.08);
+            g.gain.setValueAtTime(0.001, t + i * 0.08);
+            g.gain.linearRampToValueAtTime(0.13, t + i * 0.08 + 0.018);
+            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.34);
+            osc.connect(g).connect(ctx.destination);
+            osc.start(t + i * 0.08);
+            osc.stop(t + i * 0.08 + 0.36);
+          });
+        }
+      }
+
+      const sfx = new SoundFX();
+
+      // DOM elements
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const stepperEl = document.getElementById('stepper');
+      const colorRowEl = document.getElementById('colorRow');
+      const stepIconEl = document.getElementById('stepIcon');
+      const stepTitleEl = document.getElementById('stepTitle');
+      const stepDescEl = document.getElementById('stepDesc');
+      const stageStatusEl = document.getElementById('stageStatus');
+      const canvasHintEl = document.getElementById('canvasHint');
+      const toastEl = document.getElementById('toast');
+      const progressLabelEl = document.getElementById('progressLabel');
+      const progressFillEl = document.getElementById('progressFill');
+      const progressPctEl = document.getElementById('progressPct');
+      const playActionsEl = document.getElementById('playActions');
+      const drawActionsEl = document.getElementById('drawActions');
+      const btnFinishDrawing = document.getElementById('btnFinishDrawing');
+      const btnClearDrawing = document.getElementById('btnClearDrawing');
+      const quickFillBtn = document.getElementById('quickFillBtn');
+
+      const btnCan = document.getElementById('btnCan');
+      const btnMarkerTool = document.getElementById('btnMarkerTool');
+      const btnTissue = document.getElementById('btnTissue');
+      const btnWater = document.getElementById('btnWater');
+      const btnGlue = document.getElementById('btnGlue');
+      const btnPaintTweezers = document.getElementById('btnPaintTweezers');
+
+      const badgeCan = document.getElementById('badgeCan');
+      const badgeMarker = document.getElementById('badgeMarker');
+      const badgeTissue = document.getElementById('badgeTissue');
+      const badgeWater = document.getElementById('badgeWater');
+      const badgeGlue = document.getElementById('badgeGlue');
+      const badgePaint = document.getElementById('badgePaint');
+
+      const valPulp = document.getElementById('valPulp');
+      const valHearts = document.getElementById('valHearts');
+      const valWhite = document.getElementById('valWhite');
+      const barPulp = document.getElementById('barPulp');
+      const barHearts = document.getElementById('barHearts');
+      const barWhite = document.getElementById('barWhite');
+
+      const soundToggle = document.getElementById('soundToggle');
+      const soundIcon = document.getElementById('soundIcon');
+      const resetBtn = document.getElementById('resetBtn');
+      const btnFrameLight = document.getElementById('btnFrameLight');
+      const btnFrameWood = document.getElementById('btnFrameWood');
+      const btnFrameDark = document.getElementById('btnFrameDark');
+      const btnFrameNone = document.getElementById('btnFrameNone');
+      const btnReplay = document.getElementById('btnReplay');
+      const btnExportBoard = document.getElementById('btnExportBoard');
+      const btnExportFull = document.getElementById('btnExportFull');
+      const exportModal = document.getElementById('exportModal');
+      const exportPreviewImg = document.getElementById('exportPreviewImg');
+      const btnShareExport = document.getElementById('btnShareExport');
+      const exportModalHint = document.getElementById('exportModalHint');
+      const btnCloseExport = document.getElementById('btnCloseExport');
+
+      // Texture & Freehand Drawing Canvases
+      const TEX_W = 280;
+      const TEX_H = 340;
+      const texRed = new Uint8Array(TEX_W * TEX_H);
+      const texWhite = new Uint8Array(TEX_W * TEX_H);
+      const shapeMask = new Uint8Array(TEX_W * TEX_H);
+      let TOTAL_SHAPE_PIXELS = 0;
+      let TOTAL_BG_PIXELS = TEX_W * TEX_H;
+
+      const outlineCanvas = document.createElement('canvas');
+      outlineCanvas.width = TEX_W;
+      outlineCanvas.height = TEX_H;
+      const outlineCtx = outlineCanvas.getContext('2d');
+
+      // Separate layers so white background pulp NEVER covers the colored drawing!
+      const bgTexCanvas = document.createElement('canvas');
+      bgTexCanvas.width = TEX_W;
+      bgTexCanvas.height = TEX_H;
+      const bgTexCtx = bgTexCanvas.getContext('2d');
+
+      const fgTexCanvas = document.createElement('canvas');
+      fgTexCanvas.width = TEX_W;
+      fgTexCanvas.height = TEX_H;
+      const fgTexCtx = fgTexCanvas.getContext('2d');
+
+      let width = 640;
+      let height = 480;
+      let dpr = 1;
+      let rafId = null;
+      let toastTimer = null;
+      let state = createInitialState();
+
+      function createInitialState() {
+        texRed.fill(0);
+        texWhite.fill(0);
+        shapeMask.fill(0);
+        TOTAL_SHAPE_PIXELS = 0;
+        TOTAL_BG_PIXELS = TEX_W * TEX_H;
+        outlineCtx.clearRect(0, 0, TEX_W, TEX_H);
+        bgTexCtx.clearRect(0, 0, TEX_W, TEX_H);
+        fgTexCtx.clearRect(0, 0, TEX_W, TEX_H);
+        return {
+          color: COLORS[0],
+          frameStyle: 'wood',
+          stepIndex: 0, // 0..7
+          canPlaced: false,
+          peelProgress: 0,
+          markerEquipped: false,
+          drawStrokePixels: 0,
+          lastDrawU: null,
+          lastDrawV: null,
+          tissueAdded: false,
+          waterAdded: false,
+          squeezeProgress: 0, // 0..100 overall
+          squeezeCount: 0, // completed transfers 0..3
+          squeezeTotal: 3,
+          roundSqueeze: 0, // 0..100 current ball squeeze
+          draggingBall: false,
+          ballX: 0,
+          ballY: 0,
+          movedToPlate2: false,
+          glueAdded: false,
+          paintAdded: false,
+          finalMix: 0, // 0..100
+          shapesCoverage: 0,
+          whiteCoverage: 0,
+          finished: false,
+          pointerDown: false,
+          pointerX: 0,
+          pointerY: 0,
+          lastPointerX: 0,
+          lastPointerY: 0,
+          swirlAngle: 0,
+          swirlSpeed: 0,
+          squeezeSquish: 0,
+          waterDrops: [],
+          tissueSheets: [],
+          confetti: [],
+          time: 0,
+          stepTransitionLock: false
+        };
+      }
+
+      function buildShapeMaskFromOutline() {
+        const img = outlineCtx.getImageData(0, 0, TEX_W, TEX_H).data;
+        const wall = new Uint8Array(TEX_W * TEX_H);
+
+        for (let y = 0; y < TEX_H; y++) {
+          for (let x = 0; x < TEX_W; x++) {
+            const idx = (y * TEX_W + x) * 4;
+            if (img[idx + 3] > 60) {
+              for (let dy = -2; dy <= 2; dy++) {
+                const yy = y + dy;
+                if (yy < 0 || yy >= TEX_H) continue;
+                for (let dx = -2; dx <= 2; dx++) {
+                  const xx = x + dx;
+                  if (xx < 0 || xx >= TEX_W) continue;
+                  if (dx * dx + dy * dy <= 5) wall[yy * TEX_W + xx] = 1;
+                }
+              }
+            }
+          }
+        }
+
+        const outside = new Uint8Array(TEX_W * TEX_H);
+        const queue = new Int32Array(TEX_W * TEX_H);
+        let head = 0;
+        let tail = 0;
+        const push = (x, y) => {
+          const p = y * TEX_W + x;
+          if (!outside[p] && !wall[p]) {
+            outside[p] = 1;
+            queue[tail++] = p;
+          }
+        };
+
+        for (let x = 0; x < TEX_W; x++) { push(x, 0); push(x, TEX_H - 1); }
+        for (let y = 0; y < TEX_H; y++) { push(0, y); push(TEX_W - 1, y); }
+
+        while (head < tail) {
+          const cur = queue[head++];
+          const cx = cur % TEX_W;
+          const cy = (cur - cx) / TEX_W;
+          if (cx > 0) push(cx - 1, cy);
+          if (cx < TEX_W - 1) push(cx + 1, cy);
+          if (cy > 0) push(cx, cy - 1);
+          if (cy < TEX_H - 1) push(cx, cy + 1);
+        }
+
+        shapeMask.fill(0);
+        TOTAL_SHAPE_PIXELS = 0;
+        TOTAL_BG_PIXELS = 0;
+        let enclosedCount = 0;
+        for (let i = 0; i < shapeMask.length; i++) {
+          if (!outside[i]) {
+            shapeMask[i] = 1;
+            TOTAL_SHAPE_PIXELS++;
+            if (!wall[i]) enclosedCount++;
+          } else {
+            TOTAL_BG_PIXELS++;
+          }
+        }
+
+        if (enclosedCount < 150) {
+          for (let y = 0; y < TEX_H; y++) {
+            for (let x = 0; x < TEX_W; x++) {
+              const idx = (y * TEX_W + x) * 4;
+              if (img[idx + 3] > 60) {
+                for (let dy = -6; dy <= 6; dy++) {
+                  const yy = y + dy;
+                  if (yy < 0 || yy >= TEX_H) continue;
+                  for (let dx = -6; dx <= 6; dx++) {
+                    const xx = x + dx;
+                    if (xx < 0 || xx >= TEX_W) continue;
+                    if (dx * dx + dy * dy <= 36) shapeMask[yy * TEX_W + xx] = 1;
+                  }
+                }
+              }
+            }
+          }
+          TOTAL_SHAPE_PIXELS = 0;
+          TOTAL_BG_PIXELS = 0;
+          for (let i = 0; i < shapeMask.length; i++) {
+            if (shapeMask[i]) TOTAL_SHAPE_PIXELS++;
+            else TOTAL_BG_PIXELS++;
+          }
+        }
+      }
+
+      function showToast(msg, type = '') {
+        toastEl.textContent = msg;
+        toastEl.className = 'toast show' + (type ? ' ' + type : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const n = parseInt(clean, 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+
+      function recolorRedTexture() {
+        const c = hexToRgb(state.color.hex);
+        const l = hexToRgb(state.color.light);
+        const d = hexToRgb(state.color.deep);
+        const img = fgTexCtx.getImageData(0, 0, TEX_W, TEX_H);
+        const data = img.data;
+        for (let i = 0; i < texRed.length; i++) {
+          if (texRed[i] > 0 && shapeMask[i] > 0) {
+            const idx = i * 4;
+            const n = ((i * 73) % 19) / 18;
+            const shade = n < 0.35 ? d : n > 0.72 ? l : c;
+            data[idx] = shade.r;
+            data[idx + 1] = shade.g;
+            data[idx + 2] = shade.b;
+            data[idx + 3] = 255;
+          }
+        }
+        fgTexCtx.putImageData(img, 0, 0);
+      }
+
+      function stampPulp(u, v, isColored, radiusPx = 24) {
+        const targetCtx = isColored ? fgTexCtx : bgTexCtx;
+        const px = u * (TEX_W - 1);
+        const py = v * (TEX_H - 1);
+        const cBase = isColored ? hexToRgb(state.color.hex) : { r: 249, g: 246, b: 241 };
+        const cLight = isColored ? hexToRgb(state.color.light) : { r: 255, g: 255, b: 255 };
+        const cDeep = isColored ? hexToRgb(state.color.deep) : { r: 220, g: 213, b: 203 };
+
+        const dabs = isColored ? 16 : 22;
+        for (let k = 0; k < dabs; k++) {
+          const ang = Math.random() * Math.PI * 2;
+          const dist = Math.sqrt(Math.random()) * radiusPx;
+          const tx = Math.round(px + Math.cos(ang) * dist);
+          const ty = Math.round(py + Math.sin(ang) * dist);
+          if (tx < 0 || tx >= TEX_W || ty < 0 || ty >= TEX_H) continue;
+
+          const maskVal = shapeMask[ty * TEX_W + tx];
+          if (isColored && maskVal === 0) continue;
+          if (!isColored && maskVal > 0) continue;
+
+          const rx = 2.6 + Math.random() * 4.8;
+          const ry = 1.9 + Math.random() * 3.5;
+          const rot = Math.random() * Math.PI;
+
+          targetCtx.save();
+          targetCtx.translate(tx + 0.9, ty + 1.0);
+          targetCtx.rotate(rot);
+          targetCtx.fillStyle = `rgba(${cDeep.r},${cDeep.g},${cDeep.b},0.65)`;
+          targetCtx.beginPath();
+          targetCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.restore();
+
+          const mid = Math.random() < 0.45 ? cLight : cBase;
+          targetCtx.save();
+          targetCtx.translate(tx, ty);
+          targetCtx.rotate(rot);
+          targetCtx.fillStyle = `rgb(${mid.r},${mid.g},${mid.b})`;
+          targetCtx.beginPath();
+          targetCtx.ellipse(0, 0, rx * 0.92, ry * 0.9, 0, 0, Math.PI * 2);
+          targetCtx.fill();
+
+          targetCtx.strokeStyle = `rgba(${cLight.r},${cLight.g},${cLight.b},0.72)`;
+          targetCtx.lineWidth = 0.85;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, rx * 0.55, 0.2, Math.PI * 0.9);
+          targetCtx.stroke();
+          targetCtx.restore();
+
+          const rMark = Math.ceil(rx * 1.3);
+          for (let oy = -rMark; oy <= rMark; oy++) {
+            const yy = ty + oy;
+            if (yy < 0 || yy >= TEX_H) continue;
+            for (let ox = -rMark; ox <= rMark; ox++) {
+              if (ox * ox + oy * oy > rMark * rMark) continue;
+              const xx = tx + ox;
+              if (xx < 0 || xx >= TEX_W) continue;
+              const idx = yy * TEX_W + xx;
+              if (isColored) {
+                if (shapeMask[idx] > 0) texRed[idx] = 255;
+              } else {
+                if (shapeMask[idx] === 0) texWhite[idx] = 255;
+              }
+            }
+          }
+        }
+        recalcCoverage();
+      }
+
+      function recalcCoverage() {
+        let rCount = 0;
+        let wCount = 0;
+        for (let i = 0; i < shapeMask.length; i++) {
+          if (shapeMask[i] > 0) {
+            if (texRed[i] > 0) rCount++;
+          } else {
+            if (texWhite[i] > 0) wCount++;
+          }
+        }
+        state.shapesCoverage = TOTAL_SHAPE_PIXELS > 0 ? Math.min(100, Math.round((rCount / TOTAL_SHAPE_PIXELS) * 100)) : 100;
+        state.whiteCoverage = TOTAL_BG_PIXELS > 0 ? Math.min(100, Math.round((wCount / TOTAL_BG_PIXELS) * 100)) : 100;
+      }
+
+      function fillAllShapesInstant() {
+        for (let py = 0; py < TEX_H; py += 4) {
+          for (let px = 0; px < TEX_W; px += 4) {
+            if (shapeMask[py * TEX_W + px] > 0) {
+              stampPulp(px / (TEX_W - 1), py / (TEX_H - 1), true, 6);
+            }
+          }
+        }
+        for (let i = 0; i < shapeMask.length; i++) {
+          if (shapeMask[i] > 0) texRed[i] = 255;
+        }
+        recalcCoverage();
+      }
+
+      function fillAllWhiteInstant() {
+        for (let py = 0; py < TEX_H; py += 6) {
+          for (let px = 0; px < TEX_W; px += 6) {
+            if (shapeMask[py * TEX_W + px] === 0) {
+              stampPulp(px / (TEX_W - 1), py / (TEX_H - 1), false, 8);
+            }
+          }
+        }
+        for (let i = 0; i < shapeMask.length; i++) {
+          if (shapeMask[i] === 0) texWhite[i] = 255;
+        }
+        recalcCoverage();
+      }
+
+      function getBoardGeom() {
+        const boardH = Math.min(height * 0.65, 294);
+        const boardW = boardH * (TEX_W / TEX_H);
+        const cx = width * 0.5;
+        const cy = height * 0.49;
+        return { cx, cy, x: cx - boardW * 0.5, y: cy - boardH * 0.5, w: boardW, h: boardH };
+      }
+
+      function renderBoardOnlyDataURL() {
+        const pad = state.frameStyle === 'none' ? 12 : 34;
+        const scale = 3;
+        const c = document.createElement('canvas');
+        c.width = (TEX_W + pad * 2) * scale;
+        c.height = (TEX_H + pad * 2) * scale;
+        const g = c.getContext('2d');
+        g.scale(scale, scale);
+
+        const lx = pad;
+        const ly = pad;
+        if (state.frameStyle !== 'none') {
+          const fp = 14;
+          const fg = g.createLinearGradient(lx - fp, ly - fp, lx + TEX_W + fp, ly + TEX_H + fp);
+          if (state.frameStyle === 'light') {
+            fg.addColorStop(0, '#f3e7d6'); fg.addColorStop(0.5, '#e2cdb0'); fg.addColorStop(1, '#c9af8c');
+          } else if (state.frameStyle === 'dark') {
+            fg.addColorStop(0, '#6a4b3c'); fg.addColorStop(0.5, '#4b3328'); fg.addColorStop(1, '#312018');
+          } else {
+            fg.addColorStop(0, '#c29b72'); fg.addColorStop(0.5, '#a4754a'); fg.addColorStop(1, '#7f5539');
+          }
+          g.shadowColor = 'rgba(42, 26, 16, 0.24)'; g.shadowBlur = 16; g.shadowOffsetY = 6;
+          g.fillStyle = fg;
+          g.beginPath(); g.roundRect(lx - fp, ly - fp, TEX_W + fp * 2, TEX_H + fp * 2, 8); g.fill();
+          g.shadowColor = 'transparent';
+        } else {
+          g.shadowColor = 'rgba(42, 26, 16, 0.18)'; g.shadowBlur = 12; g.shadowOffsetY = 4;
+          g.fillStyle = '#ffffff'; g.fillRect(lx, ly, TEX_W, TEX_H); g.shadowColor = 'transparent';
+        }
+
+        g.fillStyle = '#fcfaf7'; g.fillRect(lx, ly, TEX_W, TEX_H);
+        g.strokeStyle = 'rgba(148, 130, 118, 0.08)'; g.lineWidth = 1;
+        for (let gy = ly + 6; gy < ly + TEX_H; gy += 6) { g.beginPath(); g.moveTo(lx, gy); g.lineTo(lx + TEX_W, gy); g.stroke(); }
+        for (let gx = lx + 6; gx < lx + TEX_W; gx += 6) { g.beginPath(); g.moveTo(gx, ly); g.lineTo(gx, ly + TEX_H); g.stroke(); }
+
+        if (state.stepIndex >= 1 && !state.finished) {
+          g.save(); g.globalAlpha = state.stepIndex === 1 ? 0.96 : 0.45; g.drawImage(outlineCanvas, lx, ly, TEX_W, TEX_H); g.restore();
+        }
+        if (state.whiteCoverage > 0) g.drawImage(bgTexCanvas, lx, ly, TEX_W, TEX_H);
+        if (state.shapesCoverage > 0) {
+          g.save(); g.shadowColor = 'rgba(40, 20, 15, 0.14)'; g.shadowBlur = 3; g.shadowOffsetY = 1;
+          g.drawImage(fgTexCanvas, lx, ly, TEX_W, TEX_H); g.restore();
+        }
+        return c.toDataURL('image/png');
+      }
+
+      function renderFullSceneDataURL() {
+        const c = document.createElement('canvas');
+        c.width = Math.round(width * 2);
+        c.height = Math.round(height * 2);
+        const g = c.getContext('2d');
+        g.scale(2, 2);
+
+        const tableEdgeY = height * 0.72;
+        const wallGrad = g.createLinearGradient(0, 0, 0, tableEdgeY);
+        wallGrad.addColorStop(0, '#ebe3db'); wallGrad.addColorStop(1, '#dfd2c6');
+        g.fillStyle = wallGrad; g.fillRect(0, 0, width, tableEdgeY);
+
+        const candlePos = [
+          { x: width * 0.14, baseY: tableEdgeY + 4, h: 74, w: 30 },
+          { x: width * 0.84, baseY: tableEdgeY + 4, h: 86, w: 34 },
+          { x: width * 0.91, baseY: tableEdgeY + 6, h: 64, w: 28 }
+        ];
+        candlePos.forEach((cn, idx) => {
+          const topY = cn.baseY - cn.h;
+          const glow = g.createRadialGradient(cn.x, topY - 8, 4, cn.x, topY - 8, 70);
+          glow.addColorStop(0, 'rgba(254, 215, 102, 0.56)'); glow.addColorStop(0.5, 'rgba(251, 191, 36, 0.15)'); glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          g.fillStyle = glow; g.beginPath(); g.arc(cn.x, topY - 8, 74, 0, Math.PI * 2); g.fill();
+          const bodyGrad = g.createLinearGradient(cn.x - cn.w * 0.5, topY, cn.x + cn.w * 0.5, topY);
+          bodyGrad.addColorStop(0, '#efe5d6'); bodyGrad.addColorStop(0.45, '#fffbf4'); bodyGrad.addColorStop(1, '#e6d8c3');
+          g.fillStyle = bodyGrad; g.beginPath(); g.roundRect(cn.x - cn.w * 0.5, topY, cn.w, cn.h, 6); g.fill();
+          g.strokeStyle = '#4a3728'; g.lineWidth = 2; g.beginPath(); g.moveTo(cn.x, topY); g.lineTo(cn.x, topY - 6); g.stroke();
+          g.fillStyle = '#f59e0b'; g.beginPath(); g.ellipse(cn.x, topY - 12, 5, 9.5, 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = '#fef08a'; g.beginPath(); g.ellipse(cn.x, topY - 10, 2.6, 5.2, 0, 0, Math.PI * 2); g.fill();
+          void idx;
+        });
+
+        g.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        for (let i = 0; i < 8; i++) {
+          g.beginPath(); g.arc(width * (0.08 + i * 0.12), tableEdgeY - 2 + Math.sin(i * 1.4) * 4, 20 + (i % 2) * 7, 0, Math.PI * 2); g.fill();
+        }
+        const woodGrad = g.createLinearGradient(0, tableEdgeY, 0, height);
+        woodGrad.addColorStop(0, '#d6b28e'); woodGrad.addColorStop(0.35, '#c79c73'); woodGrad.addColorStop(1, '#a97e56');
+        g.fillStyle = woodGrad; g.fillRect(0, tableEdgeY, width, height - tableEdgeY);
+
+        const b = getBoardGeom();
+        const lx = -b.w * 0.5;
+        const ly = -b.h * 0.5;
+        const legBottom = b.h * 0.5 + 32;
+        g.save(); g.translate(b.cx, b.cy);
+        g.strokeStyle = state.frameStyle === 'dark' ? '#4e3529' : state.frameStyle === 'light' ? '#d7c2a3' : '#b08968';
+        g.lineWidth = 11; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(0, -b.h * 0.5 - 24); g.lineTo(0, b.h * 0.5 + 14);
+        g.moveTo(-b.w * 0.34, b.h * 0.35); g.lineTo(-b.w * 0.42, legBottom);
+        g.moveTo(b.w * 0.34, b.h * 0.35); g.lineTo(b.w * 0.42, legBottom); g.stroke();
+        const sh = g.createRadialGradient(0, legBottom + 6, 8, 0, legBottom + 6, b.w * 0.72);
+        sh.addColorStop(0, 'rgba(54, 34, 18, 0.34)'); sh.addColorStop(1, 'rgba(54, 34, 18, 0)');
+        g.fillStyle = sh; g.beginPath(); g.ellipse(0, legBottom + 6, b.w * 0.72, 16, 0, 0, Math.PI * 2); g.fill();
+        if (state.frameStyle !== 'none') {
+          const fp = 12;
+          const fg = g.createLinearGradient(lx - fp, ly - fp, lx + b.w + fp, ly + b.h + fp);
+          if (state.frameStyle === 'light') { fg.addColorStop(0, '#f3e7d6'); fg.addColorStop(0.5, '#e2cdb0'); fg.addColorStop(1, '#c9af8c'); }
+          else if (state.frameStyle === 'dark') { fg.addColorStop(0, '#6a4b3c'); fg.addColorStop(0.5, '#4b3328'); fg.addColorStop(1, '#312018'); }
+          else { fg.addColorStop(0, '#c29b72'); fg.addColorStop(0.5, '#a4754a'); fg.addColorStop(1, '#7f5539'); }
+          g.shadowColor = 'rgba(42, 26, 16, 0.25)'; g.shadowBlur = 18; g.shadowOffsetY = 8;
+          g.fillStyle = fg; g.beginPath(); g.roundRect(lx - fp, ly - fp, b.w + fp * 2, b.h + fp * 2, 6); g.fill(); g.shadowColor = 'transparent';
+        }
+        g.fillStyle = '#fcfaf7'; g.fillRect(lx, ly, b.w, b.h);
+        if (state.stepIndex >= 1 && !state.finished) { g.save(); g.globalAlpha = state.stepIndex === 1 ? 0.96 : 0.45; g.drawImage(outlineCanvas, lx, ly, b.w, b.h); g.restore(); }
+        if (state.whiteCoverage > 0) g.drawImage(bgTexCanvas, lx, ly, b.w, b.h);
+        if (state.shapesCoverage > 0) { g.save(); g.shadowColor = 'rgba(40, 20, 15, 0.14)'; g.shadowBlur = 3; g.shadowOffsetY = 1; g.drawImage(fgTexCanvas, lx, ly, b.w, b.h); g.restore(); }
+        g.fillStyle = state.frameStyle === 'dark' ? '#432d23' : state.frameStyle === 'light' ? '#cfb694' : '#a4754a';
+        g.beginPath(); g.roundRect(lx - 14, ly + b.h + 2, b.w + 28, 12, 5); g.fill();
+        g.restore();
+        return c.toDataURL('image/png');
+      }
+
+      let currentExportDataUrl = '';
+      let currentExportFilename = 'tissue-art.png';
+      let currentExportTitle = 'لوحة عجينة المناديل';
+
+      function dataUrlToPngFile(dataUrl, filename) {
+        const parts = dataUrl.split(',');
+        const binary = atob(parts[1]);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new File([bytes], filename, { type: 'image/png' });
+      }
+
+      function openExportModal(dataUrl, filename, titleText) {
+        currentExportDataUrl = dataUrl;
+        currentExportFilename = filename.endsWith('.png') ? filename : `${filename}.png`;
+        currentExportTitle = titleText;
+        exportPreviewImg.src = dataUrl;
+        document.getElementById('exportModalTitle').textContent = titleText;
+        exportModalHint.textContent = 'اضغط «مشاركة PNG» لفتح قائمة المشاركة وحفظ الصورة أو إرسالها. ويمكنك أيضاً الضغط مطولاً على الصورة.';
+        exportModal.classList.add('show');
+        sfx.playSuccess();
+      }
+
+      btnShareExport.addEventListener('click', async () => {
+        if (!currentExportDataUrl) return;
+        const file = dataUrlToPngFile(currentExportDataUrl, currentExportFilename);
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: currentExportTitle
+            });
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            exportModalHint.textContent = 'تعذّر فتح قائمة المشاركة تلقائياً. اضغط مطولاً على الصورة لحفظها بصيغة PNG.';
+          }
+        } else {
+          exportModalHint.textContent = 'هذا المتصفح لا يدعم مشاركة الملفات مباشرة — اضغط مطولاً على الصورة لحفظها بصيغة PNG.';
+        }
+      });
+
+      btnExportBoard.addEventListener('click', () => openExportModal(renderBoardOnlyDataURL(), 'tissue-art-canvas.png', 'مشاركة اللوحة فقط (PNG)'));
+      btnExportFull.addEventListener('click', () => openExportModal(renderFullSceneDataURL(), 'tissue-art-full-scene.png', 'مشاركة الصورة كاملة (PNG)'));
+      btnCloseExport.addEventListener('click', () => exportModal.classList.remove('show'));
+      exportModal.addEventListener('click', (e) => { if (e.target === exportModal) exportModal.classList.remove('show'); });
+
+      function buildStaticUI() {
+        colorRowEl.innerHTML = '';
+        COLORS.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'color-dot' + (state.color.id === c.id ? ' selected' : '');
+          btn.style.background = c.hex;
+          btn.title = c.name;
+          btn.setAttribute('aria-label', c.name);
+          btn.addEventListener('click', () => {
+            state.color = c;
+            document.querySelectorAll('.color-dot').forEach((d) => d.classList.remove('selected'));
+            btn.classList.add('selected');
+            if (state.shapesCoverage > 0) recolorRedTexture();
+            sfx.playPlop();
+          });
+          colorRowEl.appendChild(btn);
+        });
+
+        stepperEl.innerHTML = '';
+        STEPS.forEach((s, i) => {
+          const el = document.createElement('div');
+          el.className = 'step-pill';
+          el.innerHTML = `<span class="step-num">${i + 1}</span><span>${s.short}</span>`;
+          stepperEl.appendChild(el);
+        });
+      }
+
+      function spawnWaterDropBurst(cx, cy, count = 14) {
+        for (let i = 0; i < count; i++) {
+          state.waterDrops.push({
+            x: cx + (Math.random() - 0.5) * 90,
+            y: cy - 30 + (Math.random() - 0.5) * 40,
+            vx: (Math.random() - 0.5) * 2.2,
+            vy: 1.5 + Math.random() * 3.5,
+            r: 4 + Math.random() * 4.5,
+            life: 1
+          });
+        }
+      }
+
+      function spawnConfetti() {
+        const palette = [state.color.hex, state.color.light, '#fbbf24', '#ffffff', '#f59e0b', '#38bdf8'];
+        for (let i = 0; i < 65; i++) {
+          state.confetti.push({
+            x: width * 0.5 + (Math.random() - 0.5) * 140,
+            y: height * 0.42,
+            vx: (Math.random() - 0.5) * 8.5,
+            vy: -5.5 - Math.random() * 5.5,
+            size: 5 + Math.random() * 6,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.25,
+            color: palette[i % palette.length],
+            life: 1
+          });
+        }
+      }
+
+      function syncUI() {
+        const idx = state.stepIndex;
+
+        stepperEl.querySelectorAll('.step-pill').forEach((el, i) => {
+          el.classList.remove('active', 'done');
+          if (state.finished || i < idx) el.classList.add('done');
+          else if (i === idx) {
+            el.classList.add('active');
+            // Smoothly keep active step pill visible in mobile horizontal stepper
+            if (window.innerWidth <= 860 && el.scrollIntoView) {
+              el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+          }
+        });
+
+        canvasWrap.classList.toggle('finished-mode', state.finished);
+
+        const step = STEPS[Math.min(idx, STEPS.length - 1)];
+        stepIconEl.textContent = step.icon;
+        stepTitleEl.textContent = step.title;
+        stepDescEl.textContent = step.desc;
+        stageStatusEl.textContent = state.finished ? 'مكتمل ✓' : `${idx + 1} / ${STEPS.length}`;
+
+        let pct = 0;
+        let hint = step.hint;
+        if (idx === 0) {
+          pct = state.canPlaced ? Math.round(state.peelProgress) : 0;
+          if (state.canPlaced && state.peelProgress < 100) hint = 'امسح على الكانفس لنزع الغلاف البلاستيكي';
+        } else if (idx === 1) {
+          pct = state.drawStrokePixels > 0 ? Math.min(100, Math.round((state.drawStrokePixels / 120) * 100)) : 0;
+          if (state.markerEquipped) hint = 'ارسم بحرية ثم اضغط «تم، انتهيت من الرسم»';
+        } else if (idx === 2) {
+          pct = (state.tissueAdded ? 50 : 0) + (state.waterAdded ? 50 : 0);
+          if (state.tissueAdded && !state.waterAdded) hint = 'الآن اضغط أو اسحب «موية» فوق المناديل';
+        } else if (idx === 3) {
+          pct = Math.round(state.squeezeProgress);
+          const n = Math.min(state.squeezeTotal, state.squeezeCount + 1);
+          if (state.roundSqueeze < 100) {
+            hint = `اعصر المنديل فوق صحن الموية (${n} / ${state.squeezeTotal})`;
+          } else {
+            hint = `اسحب المنديل وحطه بالصحن الثاني (${n} / ${state.squeezeTotal})`;
+          }
+        } else if (idx === 4) {
+          pct = (state.glueAdded ? 25 : 0) + (state.paintAdded ? 25 : 0) + Math.round(state.finalMix * 0.5);
+          if (!state.glueAdded) hint = 'اضغط أو اسحب «صمغ أبيض» للصحن الثاني';
+          else if (!state.paintAdded) hint = 'الآن اضغط أو اسحب «أكريليك وملقاط»';
+          else hint = 'حرّك بإصبعك داخل الصحن لخلط الصمغ واللون';
+        } else if (idx === 5) {
+          pct = state.shapesCoverage;
+          hint = 'مرّر بالملقاط داخل الرسمة لتعبئتها بالعجينة الملوّنة';
+        } else if (idx === 6) {
+          pct = state.whiteCoverage;
+          hint = 'مرّر بالملقاط حول الرسمة لتغطية الخلفية البيضاء';
+        } else {
+          pct = 100;
+          hint = 'لوحتك جاهزة! غيّر الإطار أو احفظ الصورة PNG';
+        }
+
+        progressLabelEl.textContent = state.finished ? 'جاهزية اللوحة' : 'تقدّم الخطوة الحالية';
+        progressFillEl.style.width = pct + '%';
+        progressPctEl.textContent = pct + '%';
+        canvasHintEl.textContent = hint;
+
+        drawActionsEl.classList.toggle('show', idx === 1 && state.markerEquipped);
+        btnFinishDrawing.disabled = state.drawStrokePixels < 30;
+
+        const showQuick = (idx === 5 && state.shapesCoverage < 92) || (idx === 6 && state.whiteCoverage < 92);
+        quickFillBtn.classList.toggle('hidden', !showQuick);
+        if (idx === 5) quickFillBtn.textContent = 'تعبئة باقي الرسمة بالملقاط تلقائياً';
+        if (idx === 6) quickFillBtn.textContent = 'تغطية باقي الخلفية البيضاء تلقائياً';
+
+        const setBtn = (btn, badge, { enabled, active, done, label }) => {
+          btn.disabled = !enabled;
+          btn.classList.toggle('pulse', active);
+          btn.classList.toggle('completed', done);
+          badge.textContent = label;
+        };
+
+        setBtn(btnCan, badgeCan, {
+          enabled: idx === 0 && !state.canPlaced,
+          active: idx === 0 && !state.canPlaced,
+          done: state.canPlaced && state.peelProgress >= 100,
+          label: state.canPlaced ? (state.peelProgress >= 100 ? 'تم ✓' : 'قشّر') : 'اضغط'
+        });
+
+        setBtn(btnMarkerTool, badgeMarker, {
+          enabled: idx === 1 && !state.markerEquipped,
+          active: idx === 1 && !state.markerEquipped,
+          done: idx > 1,
+          label: idx > 1 ? 'تم ✓' : state.markerEquipped ? 'ارسم' : 'اضغط'
+        });
+
+        setBtn(btnTissue, badgeTissue, {
+          enabled: idx === 2 && !state.tissueAdded,
+          active: idx === 2 && !state.tissueAdded,
+          done: state.tissueAdded,
+          label: state.tissueAdded ? 'تم ✓' : 'اضغط'
+        });
+
+        setBtn(btnWater, badgeWater, {
+          enabled: idx === 2 && state.tissueAdded && !state.waterAdded,
+          active: idx === 2 && state.tissueAdded && !state.waterAdded,
+          done: state.waterAdded,
+          label: state.waterAdded ? 'تم ✓' : 'اضغط'
+        });
+
+        setBtn(btnGlue, badgeGlue, {
+          enabled: idx === 4 && !state.glueAdded,
+          active: idx === 4 && !state.glueAdded,
+          done: state.glueAdded,
+          label: state.glueAdded ? 'تم ✓' : 'اضغط'
+        });
+
+        setBtn(btnPaintTweezers, badgePaint, {
+          enabled: idx === 4 && state.glueAdded && !state.paintAdded,
+          active: idx === 4 && state.glueAdded && !state.paintAdded,
+          done: state.finished,
+          label: state.finished ? 'تم ✓' : (idx === 5 || idx === 6) ? 'شغّال' : state.paintAdded ? 'اخلط' : 'اضغط'
+        });
+
+        const pulpPct = Math.min(100, Math.round(
+          (state.tissueAdded ? 15 : 0) +
+          (state.waterAdded ? 15 : 0) +
+          state.squeezeProgress * 0.25 +
+          (state.glueAdded ? 10 : 0) +
+          (state.paintAdded ? 10 : 0) +
+          state.finalMix * 0.25
+        ));
+        valPulp.textContent = pulpPct + '%';
+        barPulp.style.width = pulpPct + '%';
+        valHearts.textContent = state.shapesCoverage + '%';
+        barHearts.style.width = state.shapesCoverage + '%';
+        valWhite.textContent = state.whiteCoverage + '%';
+        barWhite.style.width = state.whiteCoverage + '%';
+
+        btnFrameLight.classList.toggle('active-opt', state.frameStyle === 'light');
+        btnFrameWood.classList.toggle('active-opt', state.frameStyle === 'wood');
+        btnFrameDark.classList.toggle('active-opt', state.frameStyle === 'dark');
+        btnFrameNone.classList.toggle('active-opt', state.frameStyle === 'none');
+
+        playActionsEl.classList.toggle('show', state.finished);
+      }
+
+      function advanceStep(targetIdx, msg) {
+        if (state.stepTransitionLock) return;
+        state.stepTransitionLock = true;
+        sfx.playSuccess();
+        if (msg) showToast(msg, 'good');
+        setTimeout(() => {
+          state.stepIndex = targetIdx;
+          state.stepTransitionLock = false;
+          if (targetIdx === 4) {
+            state.movedToPlate2 = true;
+          }
+          if (targetIdx === 7) {
+            state.finished = true;
+            spawnConfetti();
+          }
+          syncUI();
+        }, 420);
+      }
+
+      btnFrameLight.addEventListener('click', () => { state.frameStyle = 'light'; sfx.playWoodTap(); syncUI(); });
+      btnFrameWood.addEventListener('click', () => { state.frameStyle = 'wood'; sfx.playWoodTap(); syncUI(); });
+      btnFrameDark.addEventListener('click', () => { state.frameStyle = 'dark'; sfx.playWoodTap(); syncUI(); });
+      btnFrameNone.addEventListener('click', () => { state.frameStyle = 'none'; sfx.playPlop(); syncUI(); });
+
+      btnClearDrawing.addEventListener('click', () => {
+        outlineCtx.clearRect(0, 0, TEX_W, TEX_H);
+        state.drawStrokePixels = 0;
+        sfx.playPlop();
+        showToast('تم مسح الرسمة');
+        syncUI();
+      });
+
+      btnFinishDrawing.addEventListener('click', () => {
+        if (state.drawStrokePixels < 30) {
+          showToast('ارسم شكلاً واحداً على الأقل قبل المتابعة', 'warn');
+          return;
+        }
+        buildShapeMaskFromOutline();
+        advanceStep(2, 'رسمة رائعة! الحين نجيب المناديل السادة ونحط عليها شوي موية');
+      });
+
+      quickFillBtn.addEventListener('click', () => {
+        if (state.stepIndex === 5) {
+          fillAllShapesInstant();
+          sfx.playDab();
+          syncUI();
+          advanceStep(6, 'تمت تعبئة الرسمة! الآن غطِّ الخلفية باللون الأبيض');
+        } else if (state.stepIndex === 6) {
+          fillAllWhiteInstant();
+          sfx.playDab();
+          syncUI();
+          advanceStep(7, 'يا سلام! صارت لوحة عجينة المناديل جاهزة');
+        }
+      });
+
+      function resetAll() {
+        const prevColor = state.color;
+        const prevFrame = state.frameStyle;
+        state = createInitialState();
+        state.color = prevColor;
+        state.frameStyle = prevFrame;
+        syncUI();
+        showToast('جاهز لرسم لوحة كانفس جديدة!');
+      }
+
+      btnReplay.addEventListener('click', resetAll);
+      resetBtn.addEventListener('click', resetAll);
+
+      soundToggle.addEventListener('click', () => {
+        sfx.muted = !sfx.muted;
+        soundIcon.textContent = sfx.muted ? '🔇' : '🔊';
+      });
+
+      // Mobile-friendly Tap OR Drag-and-Drop
+      function makeInteractiveItem(el, { isAllowed, onActivate }) {
+        let dragging = false;
+        let moved = false;
+        let sx = 0;
+        let sy = 0;
+        let ghost = null;
+
+        function isOverStage(cx, cy) {
+          const r = canvasWrap.getBoundingClientRect();
+          return cx >= r.left - 18 && cx <= r.right + 18 && cy >= r.top - 18 && cy <= r.bottom + 18;
+        }
+
+        el.addEventListener('pointerdown', (e) => {
+          if (!isAllowed()) return;
+          dragging = true;
+          moved = false;
+          sx = e.clientX;
+          sy = e.clientY;
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) {
+            moved = true;
+            el.classList.add('dragging-src');
+            canvasWrap.classList.add('drop-ready');
+            const img = el.querySelector('img');
+            ghost = document.createElement('div');
+            ghost.className = 'drag-ghost';
+            ghost.innerHTML = `<img class="ghost-img" src="${img.src}" alt="" />`;
+            document.body.appendChild(ghost);
+          }
+          if (ghost) {
+            ghost.style.left = `${e.clientX}px`;
+            ghost.style.top = `${e.clientY}px`;
+            canvasWrap.classList.toggle('drop-hover', isOverStage(e.clientX, e.clientY));
+          }
+        });
+
+        function finish(e) {
+          if (!dragging) return;
+          const over = isOverStage(e.clientX, e.clientY);
+          dragging = false;
+          el.classList.remove('dragging-src');
+          canvasWrap.classList.remove('drop-ready', 'drop-hover');
+          if (ghost) { ghost.remove(); ghost = null; }
+          if (!moved || over) onActivate();
+          else showToast('أفلت الأداة داخل منطقة العمل أو اضغط عليها');
+        }
+
+        el.addEventListener('pointerup', finish);
+        el.addEventListener('pointercancel', finish);
+        el.addEventListener('click', (e) => { e.preventDefault(); });
+      }
+
+      makeInteractiveItem(btnCan, {
+        isAllowed: () => state.stepIndex === 0 && !state.canPlaced,
+        onActivate: () => {
+          state.canPlaced = true;
+          sfx.playWoodTap();
+          showToast('امسح بإصبعك لنزع الغلاف البلاستيكي عن الكانفس', 'good');
+          syncUI();
+        }
+      });
+
+      makeInteractiveItem(btnMarkerTool, {
+        isAllowed: () => state.stepIndex === 1 && !state.markerEquipped,
+        onActivate: () => {
+          state.markerEquipped = true;
+          sfx.playMarker();
+          showToast('ارسم أي شكل تحبه بالقلم الأزرق على اللوحة!', 'good');
+          syncUI();
+        }
+      });
+
+      makeInteractiveItem(btnTissue, {
+        isAllowed: () => state.stepIndex === 2 && !state.tissueAdded,
+        onActivate: () => {
+          state.tissueAdded = true;
+          state.tissueSheets = Array.from({ length: 12 }, () => ({
+            x: (Math.random() - 0.5) * 115,
+            y: -120 - Math.random() * 60,
+            tx: (Math.random() - 0.5) * 105,
+            ty: (Math.random() - 0.5) * 58,
+            r: 15 + Math.random() * 14,
+            rot: Math.random() * Math.PI
+          }));
+          sfx.playPlasticPeel();
+          showToast('ممتاز! الحين حط شوي موية فوق المناديل', 'good');
+          syncUI();
+        }
+      });
+
+      makeInteractiveItem(btnWater, {
+        isAllowed: () => state.stepIndex === 2 && state.tissueAdded && !state.waterAdded,
+        onActivate: () => {
+          state.waterAdded = true;
+          sfx.playWater();
+          spawnWaterDropBurst(width * 0.5, height * 0.5, 22);
+          syncUI();
+          advanceStep(3, 'الآن اعصر المناديل من الموية وانقلها للصحن الثاني!');
+        }
+      });
+
+      makeInteractiveItem(btnGlue, {
+        isAllowed: () => state.stepIndex === 4 && !state.glueAdded,
+        onActivate: () => {
+          state.glueAdded = true;
+          sfx.playPlop();
+          showToast('تمام! حطينا شوي صمغ، الحين أضف لون الأكريليك', 'good');
+          syncUI();
+        }
+      });
+
+      makeInteractiveItem(btnPaintTweezers, {
+        isAllowed: () => state.stepIndex === 4 && state.glueAdded && !state.paintAdded,
+        onActivate: () => {
+          state.paintAdded = true;
+          sfx.playPlop();
+          showToast('حرّك داخل الصحن لخلط الصمغ والأكريليك مع المناديل!', 'good');
+          syncUI();
+        }
+      });
+
+      function screenToBoard(px, py) {
+        const b = getBoardGeom();
+        if (px < b.x - 10 || px > b.x + b.w + 10 || py < b.y - 10 || py > b.y + b.h + 10) return null;
+        return {
+          u: Math.max(0, Math.min(1, (px - b.x) / b.w)),
+          v: Math.max(0, Math.min(1, (py - b.y) / b.h))
+        };
+      }
+
+      function getCanvasPos(e) {
+        const r = canvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      }
+
+      function drawFreehandStroke(u, v, isStart) {
+        const x = u * TEX_W;
+        const y = v * TEX_H;
+        outlineCtx.strokeStyle = '#1d4ed8';
+        outlineCtx.fillStyle = '#1d4ed8';
+        outlineCtx.lineWidth = 4.2;
+        outlineCtx.lineCap = 'round';
+        outlineCtx.lineJoin = 'round';
+        if (isStart || state.lastDrawU === null) {
+          outlineCtx.beginPath();
+          outlineCtx.arc(x, y, 2.1, 0, Math.PI * 2);
+          outlineCtx.fill();
+          state.drawStrokePixels += 4;
+        } else {
+          const lx = state.lastDrawU * TEX_W;
+          const ly = state.lastDrawV * TEX_H;
+          outlineCtx.beginPath();
+          outlineCtx.moveTo(lx, ly);
+          outlineCtx.lineTo(x, y);
+          outlineCtx.stroke();
+          state.drawStrokePixels += Math.max(1, Math.hypot(x - lx, y - ly));
+        }
+        state.lastDrawU = u;
+        state.lastDrawV = v;
+        sfx.playMarker();
+        syncUI();
+      }
+
+      function handleWork(pos, dist) {
+        if (state.stepIndex === 0 && state.canPlaced && state.peelProgress < 100) {
+          state.peelProgress = Math.min(100, state.peelProgress + Math.max(5.5, dist * 0.55));
+          sfx.playPlasticPeel();
+          if (state.peelProgress >= 100) {
+            syncUI();
+            advanceStep(1, 'ممتاز! لوحة الكانفس جاهزة للرسم الحر');
+            return;
+          }
+          syncUI();
+        } else if (state.stepIndex === 1 && state.markerEquipped) {
+          const hit = screenToBoard(pos.x, pos.y);
+          if (hit) drawFreehandStroke(hit.u, hit.v, false);
+        } else if (state.stepIndex === 3 && state.squeezeCount < state.squeezeTotal) {
+          const lx = width * 0.29;
+          const by = height * 0.43;
+          if (state.draggingBall) {
+            state.ballX = pos.x;
+            state.ballY = pos.y;
+            return;
+          }
+          if (state.roundSqueeze < 100) {
+            // Squeeze only when interacting around the left water bowl / tissue ball
+            if (Math.hypot(pos.x - lx, pos.y - by) < Math.min(width * 0.28, 130)) {
+              state.roundSqueeze = Math.min(100, state.roundSqueeze + Math.max(11, dist * 0.55));
+              state.squeezeSquish = Math.min(1, state.squeezeSquish + 0.42);
+              sfx.playSqueeze();
+              spawnWaterDropBurst(lx, by + 26, 3);
+              state.squeezeProgress = Math.min(99, Math.round(((state.squeezeCount * 100) + state.roundSqueeze * 0.72) / state.squeezeTotal));
+              if (state.roundSqueeze >= 100) {
+                state.ballX = lx;
+                state.ballY = by;
+                showToast('ممتاز! الحين اسحب المنديل وحطه بالصحن الثاني', 'good');
+              }
+              syncUI();
+            }
+          }
+        } else if (state.stepIndex === 4 && state.paintAdded && state.finalMix < 100) {
+          state.finalMix = Math.min(100, state.finalMix + Math.max(3.2, dist * 0.2));
+          state.swirlSpeed = Math.min(0.22, state.swirlSpeed + 0.028);
+          sfx.playPulpMix();
+          if (state.finalMix >= 100) {
+            syncUI();
+            advanceStep(5, 'جاهزة! الحين نحط العجينة الملوّنة بالملقاط على الرسمة');
+            return;
+          }
+          syncUI();
+        } else if (state.stepIndex === 5) {
+          const hit = screenToBoard(pos.x, pos.y);
+          if (hit) {
+            stampPulp(hit.u, hit.v, true, 24);
+            sfx.playDab();
+            if (state.shapesCoverage >= 82) {
+              fillAllShapesInstant();
+              syncUI();
+              advanceStep(6, 'رائع! الآن غطِّ الخلفية البيضاء بالملقاط');
+              return;
+            }
+            syncUI();
+          }
+        } else if (state.stepIndex === 6) {
+          const hit = screenToBoard(pos.x, pos.y);
+          if (hit) {
+            stampPulp(hit.u, hit.v, false, 28);
+            sfx.playDab();
+            if (state.whiteCoverage >= 84) {
+              fillAllWhiteInstant();
+              syncUI();
+              advanceStep(7, 'مبروك! صارت لوحة عجينة المناديل جاهزة');
+              return;
+            }
+            syncUI();
+          }
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const pos = getCanvasPos(e);
+        state.pointerDown = true;
+        state.pointerX = pos.x;
+        state.pointerY = pos.y;
+        state.lastPointerX = pos.x;
+        state.lastPointerY = pos.y;
+        if (state.stepIndex === 1 && state.markerEquipped) {
+          const hit = screenToBoard(pos.x, pos.y);
+          if (hit) drawFreehandStroke(hit.u, hit.v, true);
+        } else if (state.stepIndex === 3 && state.squeezeCount < state.squeezeTotal) {
+          const lx = width * 0.29;
+          const by = height * 0.43;
+          if (state.roundSqueeze >= 100) {
+            if (Math.hypot(pos.x - lx, pos.y - by) < Math.min(width * 0.26, 115)) {
+              state.draggingBall = true;
+              state.ballX = pos.x;
+              state.ballY = pos.y;
+            }
+          } else {
+            handleWork(pos, 18);
+          }
+        } else if ([0, 5, 6].includes(state.stepIndex)) {
+          handleWork(pos, 16);
+        }
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const pos = getCanvasPos(e);
+        const dx = pos.x - state.lastPointerX;
+        const dy = pos.y - state.lastPointerY;
+        const dist = Math.hypot(dx, dy);
+        state.pointerX = pos.x;
+        state.pointerY = pos.y;
+        if (state.pointerDown && dist > 1) {
+          handleWork(pos, dist);
+        }
+        state.lastPointerX = pos.x;
+        state.lastPointerY = pos.y;
+      });
+
+      function endPointer() {
+        if (state.stepIndex === 3 && state.draggingBall) {
+          const rx2 = width * 0.72;
+          const cy = height * 0.60;
+          const bRx = Math.min(width * 0.17, 94);
+          const distToPlate2 = Math.hypot(state.ballX - rx2, state.ballY - cy);
+          state.draggingBall = false;
+          if (distToPlate2 < bRx * 1.35) {
+            state.squeezeCount += 1;
+            state.roundSqueeze = 0;
+            state.movedToPlate2 = true;
+            state.squeezeProgress = Math.round((state.squeezeCount / state.squeezeTotal) * 100);
+            sfx.playPlop();
+            if (state.squeezeCount >= state.squeezeTotal) {
+              syncUI();
+              advanceStep(4, 'ممتاز! عصرنا ونقلنا المناديل للصحن الثاني، الحين أضف الصمغ والألوان');
+            } else {
+              showToast(`تم نقل ${state.squeezeCount} من ${state.squeezeTotal}! اعصر المنديل التالي`, 'good');
+              syncUI();
+            }
+          } else {
+            // Spring back above the water bowl
+            state.ballX = width * 0.29;
+            state.ballY = height * 0.43;
+          }
+        }
+        state.pointerDown = false;
+        state.lastDrawU = null;
+        state.lastDrawV = null;
+      }
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = Math.max(260, rect.width);
+        height = Math.max(240, rect.height);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      function drawStudioBackdrop() {
+        const tableEdgeY = height * 0.72;
+        const wallGrad = ctx.createLinearGradient(0, 0, 0, tableEdgeY);
+        wallGrad.addColorStop(0, '#ebe3db');
+        wallGrad.addColorStop(1, '#dfd2c6');
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, width, tableEdgeY);
+
+        const candlePos = [
+          { x: width * 0.14, baseY: tableEdgeY + 4, h: 74, w: 30 },
+          { x: width * 0.84, baseY: tableEdgeY + 4, h: 86, w: 34 },
+          { x: width * 0.91, baseY: tableEdgeY + 6, h: 64, w: 28 }
+        ];
+        candlePos.forEach((c, idx) => {
+          const topY = c.baseY - c.h;
+          const flicker = Math.sin(state.time * 5 + idx * 1.7) * 2.5;
+          const glow = ctx.createRadialGradient(c.x, topY - 8, 4, c.x, topY - 8, 70 + flicker);
+          glow.addColorStop(0, 'rgba(254, 215, 102, 0.56)');
+          glow.addColorStop(0.5, 'rgba(251, 191, 36, 0.15)');
+          glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(c.x, topY - 8, 74, 0, Math.PI * 2); ctx.fill();
+
+          const bodyGrad = ctx.createLinearGradient(c.x - c.w * 0.5, topY, c.x + c.w * 0.5, topY);
+          bodyGrad.addColorStop(0, '#efe5d6'); bodyGrad.addColorStop(0.45, '#fffbf4'); bodyGrad.addColorStop(1, '#e6d8c3');
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath(); ctx.roundRect(c.x - c.w * 0.5, topY, c.w, c.h, 6); ctx.fill();
+
+          ctx.strokeStyle = '#4a3728'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(c.x, topY); ctx.lineTo(c.x, topY - 6); ctx.stroke();
+
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.ellipse(c.x, topY - 12, 5, 9.5 + flicker * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.ellipse(c.x, topY - 10, 2.6, 5.2, 0, 0, Math.PI * 2); ctx.fill();
+        });
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        for (let i = 0; i < 8; i++) {
+          ctx.beginPath(); ctx.arc(width * (0.08 + i * 0.12), tableEdgeY - 2 + Math.sin(i * 1.4) * 4, 20 + (i % 2) * 7, 0, Math.PI * 2); ctx.fill();
+        }
+
+        const woodGrad = ctx.createLinearGradient(0, tableEdgeY, 0, height);
+        woodGrad.addColorStop(0, '#d6b28e'); woodGrad.addColorStop(0.35, '#c79c73'); woodGrad.addColorStop(1, '#a97e56');
+        ctx.fillStyle = woodGrad;
+        ctx.fillRect(0, tableEdgeY, width, height - tableEdgeY);
+
+        ctx.strokeStyle = 'rgba(92, 62, 34, 0.11)'; ctx.lineWidth = 1.5;
+        for (let i = 0; i < 5; i++) {
+          const gy = tableEdgeY + 18 + i * 24;
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.bezierCurveTo(width * 0.35, gy + 5, width * 0.7, gy - 5, width, gy + 2); ctx.stroke();
+        }
+      }
+
+      function drawCanvasBoard() {
+        const b = getBoardGeom();
+        const lx = -b.w * 0.5;
+        const ly = -b.h * 0.5;
+        const legBottom = b.h * 0.5 + 32;
+
+        ctx.save();
+        ctx.translate(b.cx, b.cy);
+
+        ctx.strokeStyle = state.frameStyle === 'dark' ? '#4e3529' : state.frameStyle === 'light' ? '#d7c2a3' : '#b08968';
+        ctx.lineWidth = 11; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, -b.h * 0.5 - 24); ctx.lineTo(0, b.h * 0.5 + 14);
+        ctx.moveTo(-b.w * 0.34, b.h * 0.35); ctx.lineTo(-b.w * 0.42, legBottom);
+        ctx.moveTo(b.w * 0.34, b.h * 0.35); ctx.lineTo(b.w * 0.42, legBottom); ctx.stroke();
+
+        const sh = ctx.createRadialGradient(0, legBottom + 6, 8, 0, legBottom + 6, b.w * 0.72);
+        sh.addColorStop(0, 'rgba(54, 34, 18, 0.34)'); sh.addColorStop(1, 'rgba(54, 34, 18, 0)');
+        ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(0, legBottom + 6, b.w * 0.72, 16, 0, 0, Math.PI * 2); ctx.fill();
+
+        if (state.frameStyle !== 'none') {
+          const pad = 12;
+          const fg = ctx.createLinearGradient(lx - pad, ly - pad, lx + b.w + pad, ly + b.h + pad);
+          if (state.frameStyle === 'light') { fg.addColorStop(0, '#f3e7d6'); fg.addColorStop(0.5, '#e2cdb0'); fg.addColorStop(1, '#c9af8c'); }
+          else if (state.frameStyle === 'dark') { fg.addColorStop(0, '#6a4b3c'); fg.addColorStop(0.5, '#4b3328'); fg.addColorStop(1, '#312018'); }
+          else { fg.addColorStop(0, '#c29b72'); fg.addColorStop(0.5, '#a4754a'); fg.addColorStop(1, '#7f5539'); }
+          ctx.shadowColor = 'rgba(42, 26, 16, 0.25)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+          ctx.fillStyle = fg; ctx.beginPath(); ctx.roundRect(lx - pad, ly - pad, b.w + pad * 2, b.h + pad * 2, 6); ctx.fill();
+          ctx.shadowColor = 'transparent';
+        } else {
+          ctx.shadowColor = 'rgba(42, 26, 16, 0.22)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 8;
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(lx, ly, b.w, b.h); ctx.shadowColor = 'transparent';
+        }
+
+        ctx.fillStyle = '#fcfaf7'; ctx.fillRect(lx, ly, b.w, b.h);
+        ctx.strokeStyle = 'rgba(148, 130, 118, 0.09)'; ctx.lineWidth = 1;
+        for (let gy = ly + 6; gy < ly + b.h; gy += 6) { ctx.beginPath(); ctx.moveTo(lx, gy); ctx.lineTo(lx + b.w, gy); ctx.stroke(); }
+        for (let gx = lx + 6; gx < lx + b.w; gx += 6) { ctx.beginPath(); ctx.moveTo(gx, ly); ctx.lineTo(gx, ly + b.h); ctx.stroke(); }
+
+        if (state.stepIndex === 0 && state.peelProgress < 100) {
+          const remain = 1 - state.peelProgress / 100;
+          const pw = b.w * remain;
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.42)'; ctx.fillRect(lx, ly, pw, b.h);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)'; ctx.lineWidth = 16;
+          ctx.beginPath(); ctx.moveTo(lx + pw * 0.15, ly + 10); ctx.lineTo(lx + pw * 0.55, ly + b.h - 10); ctx.stroke();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.78)'; ctx.fillRect(lx + pw - 6, ly, 10, b.h);
+        }
+
+        if (state.stepIndex >= 1 && !state.finished) {
+          ctx.save(); ctx.globalAlpha = state.stepIndex === 1 ? 0.96 : 0.48;
+          ctx.drawImage(outlineCanvas, lx, ly, b.w, b.h); ctx.restore();
+        }
+        if (state.whiteCoverage > 0) ctx.drawImage(bgTexCanvas, lx, ly, b.w, b.h);
+        if (state.shapesCoverage > 0) {
+          ctx.save(); ctx.shadowColor = 'rgba(40, 20, 15, 0.14)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+          ctx.drawImage(fgTexCanvas, lx, ly, b.w, b.h); ctx.restore();
+        }
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.5; ctx.strokeRect(lx + 1, ly + 1, b.w - 2, b.h - 2);
+        ctx.fillStyle = state.frameStyle === 'dark' ? '#432d23' : state.frameStyle === 'light' ? '#cfb694' : '#a4754a';
+        ctx.beginPath(); ctx.roundRect(lx - 14, ly + b.h + 2, b.w + 28, 12, 5); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSoakBowl() {
+        const cx = width * 0.5;
+        const cy = height * 0.56;
+        const rx = Math.min(width * 0.29, 165);
+        const ry = Math.min(height * 0.22, 112);
+
+        const sh = ctx.createRadialGradient(cx, cy + ry * 0.72, 12, cx, cy + ry * 0.72, rx * 1.25);
+        sh.addColorStop(0, 'rgba(54, 34, 18, 0.28)'); sh.addColorStop(1, 'rgba(54, 34, 18, 0)');
+        ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(cx, cy + ry * 0.75, rx * 1.2, ry * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 6; ctx.strokeStyle = '#475569'; ctx.stroke();
+
+        ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, rx - 8, ry - 8, 0, 0, Math.PI * 2); ctx.clip();
+        if (state.waterAdded) {
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.5)';
+          ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
+        }
+        if (state.tissueAdded) {
+          state.tissueSheets.forEach((p) => {
+            p.y += (p.ty - p.y) * 0.14;
+            p.x += (p.tx - p.x) * 0.14;
+            ctx.fillStyle = state.waterAdded ? '#e0f2fe' : '#ffffff';
+            ctx.beginPath(); ctx.ellipse(cx + p.x, cy + p.y, p.r * 1.2, p.r * 0.9, p.rot, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)'; ctx.lineWidth = 1; ctx.stroke();
+          });
+        }
+        ctx.restore();
+      }
+
+      function drawSqueezeScene() {
+        const lx = width * 0.29;
+        const rx2 = width * 0.72;
+        const cy = height * 0.60;
+        const bRx = Math.min(width * 0.17, 94);
+        const bRy = Math.min(height * 0.12, 62);
+        const hoverY = height * 0.43 + Math.sin(state.time * 4) * 3;
+        const readyToDrag = state.roundSqueeze >= 100;
+
+        // Left bowl (water bowl)
+        ctx.fillStyle = '#334155'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.ellipse(lx, cy, bRx, bRy, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = `rgba(125, 211, 252, ${0.42 + (state.squeezeCount / state.squeezeTotal) * 0.35})`;
+        ctx.beginPath(); ctx.ellipse(lx, cy, bRx - 7, bRy - 6, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Highlight target plate 2 when ready to drag
+        const distNearPlate2 = state.draggingBall && Math.hypot(state.ballX - rx2, state.ballY - cy) < bRx * 1.35;
+        if (readyToDrag) {
+          ctx.save();
+          ctx.strokeStyle = distNearPlate2 ? '#16a34a' : '#d96b6b';
+          ctx.lineWidth = distNearPlate2 ? 4 : 2.5;
+          ctx.setLineDash([7, 6]);
+          ctx.beginPath();
+          ctx.ellipse(rx2, cy, bRx + 10, bRy + 9, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Right clean ceramic plate #2 (receiving squeezed tissue mounds)
+        ctx.fillStyle = '#fffaf4'; ctx.strokeStyle = distNearPlate2 ? '#86efac' : '#e7d8c9'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.ellipse(rx2, cy, bRx, bRy, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Draw already-transferred squeezed tissue mounds inside plate 2
+        const moundOffsets = [
+          { dx: -16, dy: 4, r: 22 },
+          { dx: 17, dy: 2, r: 23 },
+          { dx: 0, dy: -10, r: 25 }
+        ];
+        for (let i = 0; i < state.squeezeCount; i++) {
+          const m = moundOffsets[i % moundOffsets.length];
+          const mg = ctx.createRadialGradient(rx2 + m.dx - 5, cy + m.dy - 5, 3, rx2 + m.dx, cy + m.dy, m.r);
+          mg.addColorStop(0, '#ffffff');
+          mg.addColorStop(1, '#e7dfd4');
+          ctx.fillStyle = mg;
+          ctx.beginPath();
+          ctx.arc(rx2 + m.dx, cy + m.dy, m.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(148,130,118,0.28)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        // Animated dashed guide arrow from left ball to plate 2 when ready to drag
+        if (readyToDrag && !state.draggingBall && state.squeezeCount < state.squeezeTotal) {
+          const ax1 = lx + 46;
+          const ay1 = hoverY;
+          const ax2 = rx2 - 22;
+          const ay2 = cy - bRy * 0.85;
+          ctx.save();
+          ctx.strokeStyle = '#d96b6b';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([8, 6]);
+          ctx.lineDashOffset = -state.time * 28;
+          ctx.beginPath();
+          ctx.moveTo(ax1, ay1);
+          ctx.quadraticCurveTo((ax1 + ax2) / 2, Math.min(ay1, ay2) - 42, ax2, ay2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#d96b6b';
+          ctx.beginPath();
+          ctx.arc(ax2, ay2, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Active tissue ball (above water bowl while squeezing, follows pointer while dragging)
+        if (state.squeezeCount < state.squeezeTotal) {
+          state.squeezeSquish *= 0.86;
+          const sx = readyToDrag ? 0.90 : (1 - state.squeezeSquish * 0.28);
+          const sy = readyToDrag ? 0.90 : (1 + state.squeezeSquish * 0.16);
+          const bx = state.draggingBall ? state.ballX : lx;
+          const by = state.draggingBall ? state.ballY : hoverY;
+
+          // Circular progress ring while squeezing
+          if (!readyToDrag && state.roundSqueeze > 0) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+            ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.arc(bx, by, 48, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.beginPath(); ctx.arc(bx, by, 48, -Math.PI / 2, -Math.PI / 2 + (state.roundSqueeze / 100) * Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          } else if (readyToDrag && !state.draggingBall) {
+            // Soft pulse ring signaling draggable
+            const pulse = 44 + Math.sin(state.time * 6) * 4;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(217, 107, 107, 0.55)';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(bx, by, pulse, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.scale(sx, sy);
+          const bg = ctx.createRadialGradient(-10, -10, 6, 0, 0, 44);
+          bg.addColorStop(0, '#ffffff');
+          bg.addColorStop(1, readyToDrag ? '#f0e7dc' : '#dce8ef');
+          ctx.fillStyle = bg;
+          ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = readyToDrag ? '#d96b6b' : 'rgba(100,130,150,0.35)';
+          ctx.lineWidth = readyToDrag ? 2.4 : 1.5;
+          ctx.stroke();
+          ctx.restore();
+
+          // Small pill badge above ball showing round count and action
+          ctx.save();
+          ctx.fillStyle = 'rgba(46, 38, 34, 0.82)';
+          const badgeTxt = readyToDrag ? 'اسحبني للصحن الثاني ↗' : `اعصرني (${state.squeezeCount + 1}/${state.squeezeTotal})`;
+          ctx.font = '700 12px Cairo, sans-serif';
+          const tw = ctx.measureText(badgeTxt).width;
+          ctx.beginPath();
+          ctx.roundRect(bx - tw / 2 - 10, by - 66, tw + 20, 24, 12);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.textAlign = 'center';
+          ctx.fillText(badgeTxt, bx, by - 50);
+          ctx.restore();
+        }
+
+        // Label captions under plates
+        ctx.fillStyle = '#5b4d46';
+        ctx.font = '700 13px Cairo, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('صحن الموية', lx, cy + bRy + 22);
+        ctx.fillText(`الصحن الثاني (${state.squeezeCount}/${state.squeezeTotal})`, rx2, cy + bRy + 22);
+      }
+
+      function drawGlueColorBowl() {
+        const cx = width * 0.5;
+        const cy = height * 0.58;
+        const rx = Math.min(width * 0.29, 162);
+        const ry = Math.min(height * 0.22, 112);
+
+        const sh = ctx.createRadialGradient(cx, cy + ry * 0.72, 12, cx, cy + ry * 0.72, rx * 1.25);
+        sh.addColorStop(0, 'rgba(54, 34, 18, 0.28)'); sh.addColorStop(1, 'rgba(54, 34, 18, 0)');
+        ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(cx, cy + ry * 0.75, rx * 1.2, ry * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#fffaf4'; ctx.strokeStyle = '#e7d8c9'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, rx - 8, ry - 8, 0, 0, Math.PI * 2); ctx.clip();
+        const t = state.finalMix / 100;
+        const base = hexToRgb(state.color.hex);
+        const r = Math.round(248 + (base.r - 248) * t);
+        const g = Math.round(245 + (base.g - 245) * t);
+        const b = Math.round(238 + (base.b - 238) * t);
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx - 10, ry - 10, 0, 0, Math.PI * 2); ctx.fill();
+
+        if (state.glueAdded) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.beginPath(); ctx.ellipse(cx - 26, cy - 8, 28, 18, 0.3, 0, Math.PI * 2); ctx.fill();
+        }
+        if (state.paintAdded) {
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(state.swirlAngle);
+          for (let i = 0; i < 6; i++) {
+            ctx.fillStyle = i % 2 === 0 ? state.color.hex : state.color.light;
+            ctx.globalAlpha = 0.55 + t * 0.35;
+            ctx.beginPath(); ctx.ellipse(Math.cos(i) * rx * 0.34, Math.sin(i) * ry * 0.34, 24, 15, i, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore(); ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+      }
+
+      function drawWaterDrops() {
+        state.waterDrops = state.waterDrops.filter((d) => d.life > 0.04);
+        state.waterDrops.forEach((d) => {
+          d.x += d.vx; d.y += d.vy; d.vy += 0.25; d.life -= 0.028;
+          ctx.save(); ctx.globalAlpha = d.life;
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      function drawActiveToolCursor() {
+        if (!state.pointerDown && state.stepIndex !== 5 && state.stepIndex !== 6) return;
+        const x = state.pointerX;
+        const y = state.pointerY;
+        if (x <= 0 && y <= 0) return;
+        if (state.stepIndex === 5 || state.stepIndex === 6) {
+          const dabColor = state.stepIndex === 5 ? state.color.hex : '#faf6f0';
+          ctx.save(); ctx.translate(x, y); ctx.rotate(-0.48);
+          ctx.fillStyle = dabColor; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-4, -3); ctx.lineTo(-10, -76); ctx.moveTo(4, -3); ctx.lineTo(10, -76); ctx.stroke();
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(-10, -76); ctx.quadraticCurveTo(0, -86, 10, -76); ctx.stroke();
+          ctx.restore();
+        } else if (state.stepIndex === 1 && state.markerEquipped && state.pointerDown) {
+          ctx.save(); ctx.translate(x, y); ctx.rotate(-0.55);
+          ctx.fillStyle = '#1d4ed8'; ctx.beginPath(); ctx.roundRect(-7, -75, 14, 65, 5); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.moveTo(-4, -10); ctx.lineTo(4, -10); ctx.lineTo(0, 2); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawConfetti() {
+        state.confetti = state.confetti.filter((c) => c.life > 0.02);
+        state.confetti.forEach((c) => {
+          c.x += c.vx; c.y += c.vy; c.vy += 0.22; c.rot += c.vr; c.life -= 0.01;
+          ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.globalAlpha = c.life;
+          ctx.fillStyle = c.color; ctx.fillRect(-c.size / 2, -c.size / 3, c.size, c.size * 0.65); ctx.restore();
+        });
+      }
+
+      function render() {
+        state.time += 0.016;
+        state.swirlAngle += state.swirlSpeed;
+        state.swirlSpeed *= 0.94;
+        ctx.clearRect(0, 0, width, height);
+        drawStudioBackdrop();
+
+        if (state.stepIndex === 0 && !state.canPlaced) {
+          const b = getBoardGeom();
+          ctx.save(); ctx.strokeStyle = 'rgba(225, 29, 72, 0.4)'; ctx.setLineDash([8, 6]); ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 8); ctx.stroke(); ctx.restore();
+        } else if (state.stepIndex === 2) {
+          drawSoakBowl();
+        } else if (state.stepIndex === 3) {
+          drawSqueezeScene();
+        } else if (state.stepIndex === 4) {
+          drawGlueColorBowl();
+        } else {
+          drawCanvasBoard();
+        }
+
+        drawWaterDrops();
+        drawActiveToolCursor();
+        drawConfetti();
+        rafId = requestAnimationFrame(render);
+      }
+
+      buildStaticUI();
+      resizeCanvas();
+      syncUI();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
