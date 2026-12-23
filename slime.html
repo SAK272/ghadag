@@ -2035,7 +2035,7 @@
         const prevColor = state.color;
         state = createInitialState();
         state.color = prevColor;
-        btnAutoStretch.textContent = 'تمغيط تلقائي 🤲';
+        btnAutoStretch.textContent = 'تمغيط تلقائي';
         syncUI();
         showToast('جاهز لصناعة سلايم جديد!');
       }
@@ -2072,7 +2072,7 @@
           state.spoonY = pos.y;
         } else if (state.finished) {
           state.autoStretchActive = false;
-          btnAutoStretch.textContent = 'تمغيط تلقائي 🤲';
+          btnAutoStretch.textContent = 'تمغيط تلقائي';
           state.pullActive = true;
           state.pullAnchorX = pos.x;
           state.pullAnchorY = pos.y;
