@@ -1828,23 +1828,13 @@
         g.beginPath(); g.roundRect(lx - 14, ly + b.h + 2, b.w + 28, 12, 5); g.fill();
         g.restore();
 
-        // علامة مائية باسم وشعار غدق المعرفة
         g.save();
-        g.globalAlpha = 0.78;
-        const pad = 16;
+        g.globalAlpha = 0.85;
+        const pad = 14;
         if (watermarkLogo.complete && watermarkLogo.naturalWidth > 0) {
-          const logoH = 38;
+          const logoH = 26;
           const logoW = (watermarkLogo.naturalWidth / watermarkLogo.naturalHeight) * logoH;
           g.drawImage(watermarkLogo, pad, height - logoH - pad, logoW, logoH);
-          g.font = '800 13px Cairo, sans-serif';
-          g.fillStyle = '#FFFDF8';
-          g.textAlign = 'left';
-          g.fillText('غدق المعرفة', pad + logoW + 8, height - pad - 12);
-        } else {
-          g.font = '900 15px Cairo, sans-serif';
-          g.fillStyle = '#FFFDF8';
-          g.textAlign = 'left';
-          g.fillText('✨ غدق المعرفة', pad, height - pad);
         }
         g.restore();
 
